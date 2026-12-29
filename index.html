@@ -1,0 +1,2968 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>وفّر — إدارة وترشيد استهلاك الكهرباء للأسرة المصرية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0B1F33;
+      --navy-light: #13314F;
+      --green: #22C55E;
+      --green-dark: #16A34A;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --yellow: #FACC15;
+      --yellow-dark: #CA8A04;
+      --yellow-soft: rgba(250, 204, 21, 0.18);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --text: #0B1F33;
+      --text-muted: #475569;
+      --border: #E2E8F0;
+      --shadow: 0 4px 20px rgba(11, 31, 51, 0.06);
+      --shadow-lg: 0 12px 32px rgba(11, 31, 51, 0.12);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-height: 70px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #071422;
+      --surface: #0F2740;
+      --surface-alt: #163352;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: #1E3A5F;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+      --green-soft: rgba(34, 197, 94, 0.2);
+      --yellow-soft: rgba(250, 204, 21, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      min-height: 44px;
+      min-width: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 860px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy) 0%, #163C63 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .icon-btn:hover {
+      background: var(--border);
+    }
+
+    .app-main {
+      flex: 1;
+      padding: 16px 16px calc(var(--nav-height) + 28px);
+      animation: fadeSlideIn 0.24s ease;
+    }
+
+    .app-main.no-nav {
+      padding-bottom: 28px;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 860px;
+      height: var(--nav-height);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 8px;
+      z-index: 40;
+      box-shadow: 0 -4px 20px rgba(11, 31, 51, 0.08);
+    }
+
+    .nav-item {
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 12px;
+      min-height: 54px;
+      padding: 4px 2px;
+    }
+
+    .nav-item.active {
+      color: var(--green-dark);
+      background: var(--green-soft);
+    }
+
+    [data-theme="dark"] .nav-item.active {
+      color: var(--green);
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy) 0%, #15385B 100%);
+      color: #F8FAFC;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      top: -40px;
+      left: -40px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .hero-metric {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .hero-metric-label {
+      font-size: 0.78rem;
+      color: #CBD5E1;
+    }
+
+    .hero-metric-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .hero-metric-value.green {
+      color: var(--green);
+    }
+
+    .hero-metric-value.yellow {
+      color: var(--yellow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    /* Badges & Alerts */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-green {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    [data-theme="dark"] .badge-green {
+      color: var(--green);
+    }
+
+    .badge-yellow {
+      background: var(--yellow-soft);
+      color: #854D0E;
+    }
+
+    [data-theme="dark"] .badge-yellow {
+      color: var(--yellow);
+    }
+
+    .badge-navy {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .badge-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .alert-box {
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+    }
+
+    .alert-warning {
+      background: var(--yellow-soft);
+      border-color: rgba(250, 204, 21, 0.5);
+      color: var(--text);
+    }
+
+    .alert-info {
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .alert-success {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: var(--text);
+    }
+
+    .disclaimer-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-card .disclaimer-note {
+      background: rgba(255, 255, 255, 0.08);
+      color: #CBD5E1;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--green);
+      color: #052E16;
+      padding: 10px 18px;
+      font-weight: 800;
+    }
+
+    .btn-primary:hover {
+      background: #1FB556;
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 10px 18px;
+    }
+
+    [data-theme="dark"] .btn-navy {
+      background: #1E446B;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 10px 16px;
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #FFFFFF;
+      padding: 10px 16px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .form-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--green);
+      outline: none;
+    }
+
+    .form-error {
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    /* Chips */
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      min-height: 44px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .chip.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    [data-theme="dark"] .chip.active {
+      background: var(--green);
+      color: #052E16;
+      border-color: var(--green);
+    }
+
+    /* Quick Actions Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .quick-card:hover {
+      border-color: var(--green);
+    }
+
+    /* Appliance Item */
+    .appliance-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .appliance-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .appliance-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .appliance-icon {
+      color: var(--green);
+    }
+
+    .appliance-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .appliance-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .appliance-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .appliance-stats {
+      text-align: left;
+      flex-shrink: 0;
+    }
+
+    .appliance-kwh {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .appliance-cost {
+      font-size: 0.78rem;
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    [data-theme="dark"] .appliance-cost {
+      color: var(--green);
+    }
+
+    .appliance-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.warn {
+      background: var(--yellow);
+    }
+
+    .progress-fill.danger {
+      background: var(--danger);
+    }
+
+    /* Onboarding & Auth */
+    .auth-wrapper {
+      max-width: 460px;
+      margin: 12px auto;
+      width: 100%;
+    }
+
+    .onboarding-card {
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    .onboarding-art {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 18px;
+      border-radius: 32px;
+      background: linear-gradient(135deg, var(--navy) 0%, #173F66 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .dot.active {
+      width: 28px;
+      background: var(--green);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    /* Breakdown Steps */
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      gap: 8px;
+    }
+
+    /* Charts */
+    .chart-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .legend-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      background: var(--surface-alt);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Assistant Chat */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 390px;
+      overflow-y: auto;
+      padding: 6px 2px;
+      margin-bottom: 12px;
+    }
+
+    .chat-bubble {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      white-space: pre-line;
+      line-height: 1.65;
+    }
+
+    .chat-bubble.bot {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top-right-radius: 4px;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--navy);
+      color: #FFFFFF;
+      border-top-left-radius: 4px;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Challenges */
+    .challenge-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+    }
+
+    .challenge-item.done {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    /* Range Slider */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 20, 34, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      animation: fadeSlideIn 0.18s ease;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      z-index: 110;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    /* Desktop enhancements */
+    @media (min-width: 720px) {
+      .app-main {
+        padding: 22px 24px calc(var(--nav-height) + 32px);
+      }
+      .hero-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .quick-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* Print / PDF Styling */
+    @media print {
+      .app-header, .bottom-nav, .no-print, .modal-backdrop, .toast {
+        display: none !important;
+      }
+      body, .app-shell, .card {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+      }
+      .app-main {
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. CONFIGURATION & TARIFF ENGINE (SINGLE SOURCE OF TRUTH)
+         ===================================================================== */
+      const STORAGE_KEY = 'waffar_app_state_v1';
+
+      const DEFAULT_TARIFFS = {
+        t1: 0.68,    // 0 - 50 kWh
+        t2: 0.8736,  // 51 - 100 kWh
+        t3: 1.064,   // 101 - 200 kWh
+        t4: 1.736,   // 201 - 350 kWh
+        t5: 2.184,   // 351 - 650 kWh
+        t6: 2.352,   // 651 - 1000 kWh
+        t7: 2.89     // > 1000 kWh
+      };
+
+      const TIER_META = [
+        { key: 't1', index: 1, name: 'الشريحة الأولى (0–50 ك.و.س)', limit: 50 },
+        { key: 't2', index: 2, name: 'الشريحة الثانية (51–100 ك.و.س)', limit: 100 },
+        { key: 't3', index: 3, name: 'الشريحة الثالثة (101–200 ك.و.س)', limit: 200 },
+        { key: 't4', index: 4, name: 'الشريحة الرابعة (201–350 ك.و.س)', limit: 350 },
+        { key: 't5', index: 5, name: 'الشريحة الخامسة (351–650 ك.و.س)', limit: 650 },
+        { key: 't6', index: 6, name: 'الشريحة السادسة (651–1000 ك.و.س)', limit: 1000 },
+        { key: 't7', index: 7, name: 'الشريحة السابعة (أكثر من 1000 ك.و.س)', limit: Infinity }
+      ];
+
+      const DISCLAIMER_TEXT = 'تقدير لا يشمل رسوم خدمة العملاء، وراجع الأسعار الرسمية';
+
+      const ROOMS = ['الكل', 'غرفة النوم', 'الصالة', 'المطبخ', 'الحمام', 'غرفة المكتب'];
+
+      const APPLIANCE_PRESETS = [
+        { type: 'ac', name: 'تكييف 1.5 حصان', watt: 1500, hours: 6, count: 1, dutyCycle: 0.7, room: 'غرفة النوم' },
+        { type: 'fridge', name: 'ثلاجة منزلية', watt: 180, hours: 24, count: 1, dutyCycle: 0.4, room: 'المطبخ' },
+        { type: 'washer', name: 'غسالة أوتوماتيك', watt: 1800, hours: 1, count: 1, dutyCycle: 1, room: 'الحمام' },
+        { type: 'heater', name: 'سخان كهرباء', watt: 1500, hours: 2, count: 1, dutyCycle: 1, room: 'الحمام' },
+        { type: 'fan', name: 'مروحة سقف / ستاند', watt: 65, hours: 8, count: 2, dutyCycle: 1, room: 'الصالة' },
+        { type: 'tv', name: 'تلفزيون LED', watt: 100, hours: 5, count: 1, dutyCycle: 1, room: 'الصالة' },
+        { type: 'lights', name: 'لمبات LED', watt: 12, hours: 7, count: 8, dutyCycle: 1, room: 'الصالة' },
+        { type: 'kettle', name: 'كاتل / ميكروويف', watt: 1500, hours: 0.5, count: 1, dutyCycle: 1, room: 'المطبخ' }
+      ];
+
+      const DEMO_APPLIANCES = [
+        { id: 'app_1', type: 'ac', name: 'تكييف غرفة النوم 1.5 حصان', watt: 1400, count: 1, hours: 5, dutyCycle: 0.7, room: 'غرفة النوم' },
+        { id: 'app_2', type: 'fridge', name: 'ثلاجة المطبخ نوفروست', watt: 180, count: 1, hours: 24, dutyCycle: 0.4, room: 'المطبخ' },
+        { id: 'app_3', type: 'heater', name: 'سخان كهرباء 50 لتر', watt: 1500, count: 1, hours: 1.5, dutyCycle: 1, room: 'الحمام' },
+        { id: 'app_4', type: 'washer', name: 'غسالة أوتوماتيك', watt: 1800, count: 1, hours: 0.8, dutyCycle: 1, room: 'الحمام' },
+        { id: 'app_5', type: 'tv', name: 'تلفزيون الصالة 50 بوصة', watt: 110, count: 1, hours: 5, dutyCycle: 1, room: 'الصالة' },
+        { id: 'app_6', type: 'fan', name: 'مراوح الصالة والغرف', watt: 65, count: 2, hours: 6, dutyCycle: 1, room: 'الصالة' },
+        { id: 'app_7', type: 'lights', name: 'لمبات LED بالشقة', watt: 12, count: 8, hours: 6, dutyCycle: 1, room: 'الصالة' }
+      ];
+
+      const DEFAULT_CHALLENGES = [
+        { id: 'ch_1', title: 'اضبط التكييف على 25° مئوية بدل 20°', points: 50, estSave: 'توفير حتى 20% من استهلاك التكييف', done: false },
+        { id: 'ch_2', title: 'افصل السخان الكهربائي بعد الاستخدام مباشرة', points: 40, estSave: 'توفير حتى 35 ك.و.س شهريًا', done: false },
+        { id: 'ch_3', title: 'شغّل الغسالة بحمولة كاملة وعلى ماء بارد', points: 35, estSave: 'توفير حتى 25 ك.و.س شهريًا', done: false },
+        { id: 'ch_4', title: 'افصل شواحن وفيش الأجهزة الخاملة ليلًا', points: 25, estSave: 'توفير 5–10% من الاستهلاك الخفي', done: false },
+        { id: 'ch_5', title: 'اترك مسافة تهوية 10 سم خلف الثلاجة وتأكد من الجوان', points: 30, estSave: 'توفير حتى 15% من استهلاك الثلاجة', done: false }
+      ];
+
+      const CHART_COLORS = ['#22C55E', '#0EA5E9', '#FACC15', '#F97316', '#A855F7', '#EC4899', '#14B8A6', '#64748B'];
+
+      /* =====================================================================
+         2. PURE CALCULATION FUNCTIONS
+         ===================================================================== */
+      function calcApplianceMonthlyKwh(app) {
+        const watt = Math.max(0, Number(app.watt) || 0);
+        const count = Math.max(0, Number(app.count) || 0);
+        const hours = Math.max(0, Math.min(24, Number(app.hours) || 0));
+        const duty = Math.max(0.05, Math.min(1, Number(app.dutyCycle) || 1));
+        return (watt * count * hours * 30 * duty) / 1000;
+      }
+
+      function calculateBill(rawKwh, tariffsObj) {
+        const t = Object.assign({}, DEFAULT_TARIFFS, tariffsObj || {});
+        const kwh = Math.max(0, Number(rawKwh) || 0);
+        const steps = [];
+        let total = 0;
+        let tierIndex = 1;
+        let tierName = TIER_META[0].name;
+        let nextTierLimit = 50;
+
+        if (kwh === 0) {
+          return {
+            kwh: 0,
+            total: 0,
+            tierIndex: 1,
+            tierName: TIER_META[0].name,
+            nextTierLimit: 50,
+            steps: [{ label: 'لا يوجد استهلاك مسجّل', kwh: 0, rate: t.t1, cost: 0 }]
+          };
+        }
+
+        if (kwh <= 100) {
+          const part1 = Math.min(kwh, 50);
+          const cost1 = part1 * t.t1;
+          steps.push({ label: 'الشريحة 1 (أول 50 ك.و.س)', kwh: part1, rate: t.t1, cost: cost1 });
+          total += cost1;
+
+          if (kwh > 50) {
+            const part2 = kwh - 50;
+            const cost2 = part2 * t.t2;
+            steps.push({ label: 'الشريحة 2 (من 51 إلى 100 ك.و.س)', kwh: part2, rate: t.t2, cost: cost2 });
+            total += cost2;
+            tierIndex = 2;
+            tierName = TIER_META[1].name;
+            nextTierLimit = 100;
+          } else {
+            tierIndex = 1;
+            tierName = TIER_META[0].name;
+            nextTierLimit = 50;
+          }
+        } else if (kwh <= 650) {
+          const part3 = Math.min(kwh, 200);
+          const cost3 = part3 * t.t3;
+          steps.push({ label: 'الشريحة 3 (أول 200 ك.و.س)', kwh: part3, rate: t.t3, cost: cost3 });
+          total += cost3;
+          tierIndex = 3;
+          tierName = TIER_META[2].name;
+          nextTierLimit = 200;
+
+          if (kwh > 200) {
+            const part4 = Math.min(kwh - 200, 150);
+            const cost4 = part4 * t.t4;
+            steps.push({ label: 'الشريحة 4 (من 201 إلى 350 ك.و.س)', kwh: part4, rate: t.t4, cost: cost4 });
+            total += cost4;
+            tierIndex = 4;
+            tierName = TIER_META[3].name;
+            nextTierLimit = 350;
+          }
+
+          if (kwh > 350) {
+            const part5 = kwh - 350;
+            const cost5 = part5 * t.t5;
+            steps.push({ label: 'الشريحة 5 (من 351 إلى 650 ك.و.س)', kwh: part5, rate: t.t5, cost: cost5 });
+            total += cost5;
+            tierIndex = 5;
+            tierName = TIER_META[4].name;
+            nextTierLimit = 650;
+          }
+        } else if (kwh <= 1000) {
+          total = kwh * t.t6;
+          steps.push({ label: 'الشريحة 6 (إجمالي الاستهلاك من الصفر)', kwh: kwh, rate: t.t6, cost: total });
+          tierIndex = 6;
+          tierName = TIER_META[5].name;
+          nextTierLimit = 1000;
+        } else {
+          total = kwh * t.t7;
+          steps.push({ label: 'الشريحة 7 (إجمالي الاستهلاك من الصفر)', kwh: kwh, rate: t.t7, cost: total });
+          tierIndex = 7;
+          tierName = TIER_META[6].name;
+          nextTierLimit = Infinity;
+        }
+
+        return {
+          kwh: round2(kwh),
+          total: round2(total),
+          tierIndex,
+          tierName,
+          nextTierLimit,
+          steps
+        };
+      }
+
+      function round2(n) {
+        return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+      }
+
+      function fmtMoney(n) {
+        return round2(n).toFixed(2) + ' ج.م';
+      }
+
+      function fmtKwh(n) {
+        return round2(n).toFixed(1) + ' ك.و.س';
+      }
+
+      /* =====================================================================
+         3. CRYPTO & SAFE STORAGE
+         ===================================================================== */
+      function randomSaltHex(len) {
+        const arr = new Uint8Array(len || 16);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+        }
+        return Array.from(arr).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      }
+
+      async function hashPassword(password, salt) {
+        const input = salt + ':' + password;
+        if (window.crypto && window.crypto.subtle) {
+          const enc = new TextEncoder().encode(input);
+          const buf = await window.crypto.subtle.digest('SHA-256', enc);
+          return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        }
+        // Fallback deterministic hash only if SubtleCrypto is unavailable
+        let h = 2166136261;
+        for (let i = 0; i < input.length; i++) {
+          h ^= input.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16);
+      }
+
+      const memoryFallback = {};
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return normalizeState(parsed);
+          }
+        } catch (e) {
+          if (memoryFallback[STORAGE_KEY]) return normalizeState(memoryFallback[STORAGE_KEY]);
+        }
+        return createInitialState();
+      }
+
+      function saveState() {
+        memoryFallback[STORAGE_KEY] = JSON.parse(JSON.stringify(state));
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage blocked or quota exceeded; in-memory fallback stays active
+        }
+      }
+
+      function createInitialState() {
+        return {
+          theme: 'light',
+          seenOnboarding: false,
+          user: null,          // { name, email, isGuest }
+          accounts: [],        // [{ name, email, salt, hash }]
+          appliances: [],
+          tariffs: Object.assign({}, DEFAULT_TARIFFS),
+          budget: 500,
+          challenges: DEFAULT_CHALLENGES.map(function (c) { return Object.assign({}, c); }),
+          chatHistory: []
+        };
+      }
+
+      function normalizeState(s) {
+        const base = createInitialState();
+        const merged = Object.assign(base, s || {});
+        merged.tariffs = Object.assign({}, DEFAULT_TARIFFS, merged.tariffs || {});
+        if (!Array.isArray(merged.appliances)) merged.appliances = [];
+        if (!Array.isArray(merged.accounts)) merged.accounts = [];
+        if (!Array.isArray(merged.challenges) || !merged.challenges.length) {
+          merged.challenges = DEFAULT_CHALLENGES.map(function (c) { return Object.assign({}, c); });
+        }
+        if (!Array.isArray(merged.chatHistory)) merged.chatHistory = [];
+        return merged;
+      }
+
+      let state = loadState();
+      let ui = {
+        onboardingSlide: 0,
+        searchQuery: '',
+        roomFilter: 'الكل',
+        calcMode: 'kwh',     // 'kwh' | 'meter'
+        calcKwhInput: '300',
+        meterPrev: '4200',
+        meterCurr: '4500',
+        simReduction: 1,
+        selectedPieIndex: -1,
+        modal: null,
+        toastTimer: null
+      };
+
+      /* =====================================================================
+         4. SAFE DOM HELPERS & SVG ICON LIBRARY (ZERO UNSAFE innerHTML)
+         ===================================================================== */
+      function el(tag, props, children) {
+        const node = document.createElement(tag);
+        if (props) {
+          Object.keys(props).forEach(function (k) {
+            const v = props[k];
+            if (v === null || v === undefined || v === false) return;
+            if (k === 'className') {
+              node.className = v;
+            } else if (k === 'text') {
+              node.textContent = String(v);
+            } else if (k === 'style' && typeof v === 'object') {
+              Object.assign(node.style, v);
+            } else if (k.startsWith('on') && typeof v === 'function') {
+              node.addEventListener(k.slice(2).toLowerCase(), v);
+            } else if (k === 'value' && (tag === 'input' || tag === 'select' || tag === 'textarea')) {
+              node.value = v;
+            } else if (k === 'checked' && tag === 'input') {
+              node.checked = Boolean(v);
+            } else {
+              node.setAttribute(k, String(v));
+            }
+          });
+        }
+        if (children !== undefined && children !== null) {
+          const list = Array.isArray(children) ? children : [children];
+          list.forEach(function (child) {
+            if (child === null || child === undefined || child === false) return;
+            if (typeof child === 'string' || typeof child === 'number') {
+              node.appendChild(document.createTextNode(String(child)));
+            } else {
+              node.appendChild(child);
+            }
+          });
+        }
+        return node;
+      }
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function svgEl(tag, attrs, children) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            node.setAttribute(k, String(attrs[k]));
+          });
+        }
+        if (children) {
+          children.forEach(function (c) {
+            if (c) node.appendChild(c);
+          });
+        }
+        return node;
+      }
+
+      const ICON_PATHS = {
+        bolt: ['M13 2L3 14h7l-1 8 10-12h-7l1-8z'],
+        home: ['M3 10.5L12 3l9 7.5', 'M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5'],
+        plug: ['M12 22v-5', 'M9 8V2', 'M15 8V2', 'M18 8v5a6 6 0 0 1-12 0V8z'],
+        calc: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', 'M7 7h10v3H7z', 'M8 14h2', 'M14 14h2', 'M8 18h2', 'M14 18h2'],
+        bot: ['M12 2v3', 'M5 8h14a2 2 0 0 1 2 2v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a2 2 0 0 1 2-2z', 'M9 13h.01', 'M15 13h.01', 'M9 17h6'],
+        settings: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'],
+        chart: ['M18 20V10', 'M12 20V4', 'M6 20v-6'],
+        target: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z', 'M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
+        back: ['M9 18l6-6-6-6'],
+        plus: ['M12 5v14', 'M5 12h14'],
+        trash: ['M3 6h18', 'M8 6V4h8v2', 'M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14'],
+        edit: ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z'],
+        moon: ['M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'],
+        sun: ['M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z', 'M12 1v2', 'M12 21v2', 'M4.22 4.22l1.42 1.42', 'M18.36 18.36l1.42 1.42', 'M1 12h2', 'M21 12h2', 'M4.22 19.78l1.42-1.42', 'M18.36 5.64l1.42-1.42'],
+        alert: ['M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z', 'M12 9v4', 'M12 17h.01'],
+        check: ['M20 6L9 17l-5-5'],
+        print: ['M6 9V2h12v7', 'M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2', 'M6 14h12v8H6z'],
+        download: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M7 10l5 5 5-5', 'M12 15V3'],
+        send: ['M22 2L11 13', 'M22 2l-7 20-4-9-9-4 20-7z'],
+        shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+        logout: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'M16 17l5-5-5-5', 'M21 12H9']
+      };
+
+      function icon(name, size) {
+        const s = size || 20;
+        const paths = ICON_PATHS[name] || ICON_PATHS.bolt;
+        return svgEl('svg', {
+          width: s,
+          height: s,
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': '2',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'aria-hidden': 'true'
+        }, paths.map(function (d) { return svgEl('path', { d: d }); }));
+      }
+
+      /* =====================================================================
+         5. TOASTS & CONFIRMATION MODAL
+         ===================================================================== */
+      function showToast(message) {
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+        if (ui.toastTimer) clearTimeout(ui.toastTimer);
+        const toast = el('div', { className: 'toast', role: 'status', text: message });
+        document.body.appendChild(toast);
+        ui.toastTimer = setTimeout(function () {
+          toast.remove();
+        }, 2800);
+      }
+
+      function showConfirmModal(title, message, confirmLabel, onConfirm) {
+        ui.modal = { title: title, message: message, confirmLabel: confirmLabel || 'تأكيد', onConfirm: onConfirm };
+        renderModal();
+      }
+
+      function closeModal() {
+        ui.modal = null;
+        const existing = document.querySelector('.modal-backdrop');
+        if (existing) existing.remove();
+      }
+
+      function renderModal() {
+        const existing = document.querySelector('.modal-backdrop');
+        if (existing) existing.remove();
+        if (!ui.modal) return;
+        const m = ui.modal;
+        const backdrop = el('div', {
+          className: 'modal-backdrop',
+          role: 'dialog',
+          'aria-modal': 'true',
+          onClick: function (e) { if (e.target === backdrop) closeModal(); }
+        }, [
+          el('div', { className: 'modal-card' }, [
+            el('h3', { style: { fontSize: '1.08rem', fontWeight: '800', marginBottom: '8px' }, text: m.title }),
+            el('p', { style: { fontSize: '0.9rem', color: 'var(--text-muted)' }, text: m.message }),
+            el('div', { className: 'modal-actions' }, [
+              el('button', {
+                className: 'btn-danger-solid',
+                style: { flex: '1' },
+                text: m.confirmLabel,
+                onClick: function () {
+                  const fn = m.onConfirm;
+                  closeModal();
+                  if (fn) fn();
+                }
+              }),
+              el('button', {
+                className: 'btn-secondary',
+                style: { flex: '1' },
+                text: 'إلغاء',
+                onClick: closeModal
+              })
+            ])
+          ])
+        ]);
+        document.body.appendChild(backdrop);
+      }
+
+      /* =====================================================================
+         6. THEME & ROUTING
+         ===================================================================== */
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveState();
+        render();
+      }
+
+      function navigate(hash) {
+        if (window.location.hash === hash) {
+          render();
+        } else {
+          window.location.hash = hash;
+        }
+      }
+
+      function goBack(fallbackHash) {
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          navigate(fallbackHash || '#/home');
+        }
+      }
+
+      function parseRoute() {
+        const raw = (window.location.hash || '').replace(/^#/, '');
+        const clean = raw.startsWith('/') ? raw : '/' + raw;
+        const parts = clean.split('/').filter(Boolean);
+        return {
+          path: parts[0] || '',
+          param: parts[1] || ''
+        };
+      }
+
+      function getSummary() {
+        const items = state.appliances.map(function (a) {
+          const kwh = calcApplianceMonthlyKwh(a);
+          return Object.assign({}, a, { monthlyKwh: kwh });
+        });
+        const totalKwh = items.reduce(function (sum, a) { return sum + a.monthlyKwh; }, 0);
+        const bill = calculateBill(totalKwh, state.tariffs);
+        const enriched = items.map(function (a) {
+          const share = totalKwh > 0 ? (a.monthlyKwh / totalKwh) : 0;
+          const approxCost = bill.total * share;
+          return Object.assign({}, a, { share: share, approxCost: approxCost });
+        }).sort(function (a, b) { return b.monthlyKwh - a.monthlyKwh; });
+        return { items: enriched, totalKwh: totalKwh, bill: bill };
+      }
+
+      function enterGuestMode() {
+        state.seenOnboarding = true;
+        state.user = { name: 'زائر وفّر', email: 'guest@waffar.local', isGuest: true };
+        state.appliances = DEMO_APPLIANCES.map(function (a) { return Object.assign({}, a); });
+        state.budget = 550;
+        if (!state.chatHistory.length) {
+          state.chatHistory = [
+            { role: 'bot', text: 'أهلًا بيك في مساعد وفّر الذكي! أنا بحلّل أجهزتك محليًا على جهازك وأرتّب لك خطوات التوفير من الأكبر للأصغر. اسألني أو اختار من الأسئلة السريعة تحت.' }
+          ];
+        }
+        saveState();
+        showToast('تم تفعيل الوضع التجريبي ببيانات أسرة مصرية جاهزة');
+        navigate('#/home');
+      }
+
+      /* =====================================================================
+         7. SCREEN 1: ONBOARDING (3 SLIDES + SKIP)
+         ===================================================================== */
+      function renderOnboarding() {
+        const slides = [
+          {
+            icon: 'bolt',
+            title: 'اعرف استهلاك كل جهاز في بيتك',
+            desc: 'سجّل أجهزتك المنزلية بسهولة من مكتبة جاهزة بمعاملات تشغيل حقيقية للتكييف والثلاجة.'
+          },
+          {
+            icon: 'calc',
+            title: 'احسب فاتورتك بدقة قبل ما تيجي',
+            desc: 'حاسبة ذكية بشرائح الكهرباء المصرية السبع وتنبيه فوري قبل ما تدخل شريحة أعلى.'
+          },
+          {
+            icon: 'target',
+            title: 'وفّر فعليًا مع المساعد وتحديات الشهر',
+            desc: 'محاكي توفير لكل جهاز، تقارير رسومية واضحة، ومساعد ذكي يرتّبلك النصايح حسب أعلى توفير.'
+          }
+        ];
+        const idx = Math.max(0, Math.min(slides.length - 1, ui.onboardingSlide));
+        const s = slides[idx];
+
+        return el('div', { className: 'auth-wrapper' }, [
+          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' } }, [
+            el('div', { className: 'header-title' }, [
+              el('span', { className: 'brand-mark' }, [icon('bolt', 20)]),
+              el('span', { text: 'وفّر' })
+            ]),
+            el('button', {
+              className: 'btn-secondary btn-sm',
+              text: 'تخطي',
+              onClick: function () {
+                state.seenOnboarding = true;
+                saveState();
+                navigate('#/login');
+              }
+            })
+          ]),
+          el('div', { className: 'card onboarding-card' }, [
+            el('div', { className: 'onboarding-art' }, [icon(s.icon, 68)]),
+            el('h1', { style: { fontSize: '1.35rem', fontWeight: '800', marginBottom: '10px' }, text: s.title }),
+            el('p', { style: { fontSize: '0.94rem', color: 'var(--text-muted)', maxWidth: '340px', margin: '0 auto' }, text: s.desc }),
+            el('div', { className: 'dots' }, slides.map(function (_, i) {
+              return el('span', { className: 'dot' + (i === idx ? ' active' : '') });
+            })),
+            el('div', { style: { display: 'flex', gap: '10px', marginTop: '14px' } }, [
+              idx > 0 ? el('button', {
+                className: 'btn-secondary',
+                style: { flex: '1' },
+                text: 'السابق',
+                onClick: function () { ui.onboardingSlide--; render(); }
+              }) : null,
+              el('button', {
+                className: 'btn-primary',
+                style: { flex: '2' },
+                text: idx < slides.length - 1 ? 'التالي' : 'ابدأ الآن',
+                onClick: function () {
+                  if (idx < slides.length - 1) {
+                    ui.onboardingSlide++;
+                    render();
+                  } else {
+                    state.seenOnboarding = true;
+                    saveState();
+                    navigate('#/login');
+                  }
+                }
+              })
+            ]),
+            el('button', {
+              className: 'btn-navy btn-block',
+              style: { marginTop: '10px' },
+              text: 'جرّب التطبيق فورًا كزائر (بيانات جاهزة)',
+              onClick: enterGuestMode
+            })
+          ])
+        ]);
+      }
+
+      /* =====================================================================
+         8. SCREEN 2: SIGN UP (WEB CRYPTO SALT + HASH)
+         ===================================================================== */
+      function renderSignup() {
+        const errBox = el('div', { className: 'form-error', style: { marginBottom: '10px' } });
+        const nameInput = el('input', { className: 'form-input', type: 'text', placeholder: 'مثال: أحمد محمود', autocomplete: 'name' });
+        const emailInput = el('input', { className: 'form-input', type: 'email', placeholder: 'example@mail.com', autocomplete: 'email' });
+        const passInput = el('input', { className: 'form-input', type: 'password', placeholder: '6 أحرف على الأقل', autocomplete: 'new-password' });
+        const confirmInput = el('input', { className: 'form-input', type: 'password', placeholder: 'أعد كتابة كلمة المرور', autocomplete: 'new-password' });
+
+        async function handleSignup(e) {
+          e.preventDefault();
+          errBox.textContent = '';
+          const name = nameInput.value.trim();
+          const email = emailInput.value.trim().toLowerCase();
+          const pass = passInput.value;
+          const confirm = confirmInput.value;
+
+          if (name.length < 2) { errBox.textContent = 'من فضلك أدخل اسمًا صحيحًا (حرفان على الأقل).'; return; }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errBox.textContent = 'من فضلك أدخل بريدًا إلكترونيًا صحيحًا.'; return; }
+          if (pass.length < 6) { errBox.textContent = 'كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل.'; return; }
+          if (pass !== confirm) { errBox.textContent = 'كلمتا المرور غير متطابقتين.'; return; }
+          if (state.accounts.some(function (a) { return a.email === email; })) {
+            errBox.textContent = 'هذا البريد مسجّل بالفعل. يمكنك تسجيل الدخول.';
+            return;
+          }
+
+          const salt = randomSaltHex(16);
+          const hash = await hashPassword(pass, salt);
+          state.accounts.push({ name: name, email: email, salt: salt, hash: hash });
+          state.user = { name: name, email: email, isGuest: false };
+          state.seenOnboarding = true;
+          if (!state.appliances.length) {
+            state.appliances = DEMO_APPLIANCES.slice(0, 4).map(function (a, idx) {
+              return Object.assign({}, a, { id: 'usr_app_' + Date.now() + '_' + idx });
+            });
+          }
+          saveState();
+          showToast('تم إنشاء حسابك محليًا بنجاح');
+          navigate('#/home');
+        }
+
+        return el('div', { className: 'auth-wrapper' }, [
+          el('div', { className: 'card' }, [
+            el('div', { style: { textAlign: 'center', marginBottom: '16px' } }, [
+              el('span', { className: 'brand-mark', style: { width: '50px', height: '50px', margin: '0 auto 10px' } }, [icon('bolt', 26)]),
+              el('h1', { style: { fontSize: '1.3rem', fontWeight: '800' }, text: 'إنشاء حساب جديد' }),
+              el('p', { style: { fontSize: '0.84rem', color: 'var(--text-muted)' }, text: 'ابدأ متابعة استهلاك كهرباء منزلك بدقة' })
+            ]),
+            el('div', { className: 'alert-box alert-info' }, [
+              icon('shield', 18),
+              el('span', { text: 'الحساب محلي على جهازك فقط (نسخة تجريبية)، ويتم تشفير كلمة المرور بـ Hash + Salt عبر Web Crypto.' })
+            ]),
+            el('form', { onSubmit: handleSignup }, [
+              el('div', { className: 'form-group' }, [el('label', { className: 'form-label', text: 'الاسم الكامل' }), nameInput]),
+              el('div', { className: 'form-group' }, [el('label', { className: 'form-label', text: 'البريد الإلكتروني' }), emailInput]),
+              el('div', { className: 'form-group' }, [el('label', { className: 'form-label', text: 'كلمة المرور' }), passInput]),
+              el('div', { className: 'form-group' }, [el('label', { className: 'form-label', text: 'تأكيد كلمة المرور' }), confirmInput]),
+              errBox,
+              el('button', { className: 'btn-primary btn-block', type: 'submit', text: 'إنشاء الحساب' })
+            ]),
+            el('div', { style: { marginTop: '14px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '8px' } }, [
+              el('button', {
+                className: 'btn-secondary btn-block',
+                text: 'لديك حساب بالفعل؟ تسجيل الدخول',
+                onClick: function () { navigate('#/login'); }
+              }),
+              el('button', {
+                className: 'btn-navy btn-block',
+                text: 'جرّب كزائر ببيانات تجريبية',
+                onClick: enterGuestMode
+              })
+            ])
+          ])
+        ]);
+      }
+
+      /* =====================================================================
+         9. SCREEN 3: LOGIN (WITH GUEST MODE)
+         ===================================================================== */
+      function renderLogin() {
+        const errBox = el('div', { className: 'form-error', style: { marginBottom: '10px' } });
+        const emailInput = el('input', { className: 'form-input', type: 'email', placeholder: 'example@mail.com', autocomplete: 'email' });
+        const passInput = el('input', { className: 'form-input', type: 'password', placeholder: 'أدخل كلمة المرور', autocomplete: 'current-password' });
+
+        async function handleLogin(e) {
+          e.preventDefault();
+          errBox.textContent = '';
+          const email = emailInput.value.trim().toLowerCase();
+          const pass = passInput.value;
+          if (!email || !pass) {
+            errBox.textContent = 'من فضلك أدخل البريد الإلكتروني وكلمة المرور.';
+            return;
+          }
+          const acc = state.accounts.find(function (a) { return a.email === email; });
+          if (!acc) {
+            errBox.textContent = 'لم يتم العثور على حساب بهذا البريد. يمكنك إنشاء حساب جديد أو التجربة كزائر.';
+            return;
+          }
+          const hashed = await hashPassword(pass, acc.salt);
+          if (hashed !== acc.hash) {
+            errBox.textContent = 'كلمة المرور غير صحيحة.';
+            return;
+          }
+          state.user = { name: acc.name, email: acc.email, isGuest: false };
+          state.seenOnboarding = true;
+          saveState();
+          showToast('أهلًا بعودتك يا ' + acc.name);
+          navigate('#/home');
+        }
+
+        return el('div', { className: 'auth-wrapper' }, [
+          el('div', { className: 'card' }, [
+            el('div', { style: { textAlign: 'center', marginBottom: '16px' } }, [
+              el('span', { className: 'brand-mark', style: { width: '50px', height: '50px', margin: '0 auto 10px' } }, [icon('bolt', 26)]),
+              el('h1', { style: { fontSize: '1.35rem', fontWeight: '800' }, text: 'تسجيل الدخول إلى وفّر' }),
+              el('p', { style: { fontSize: '0.84rem', color: 'var(--text-muted)' }, text: 'تحكّم في فاتورة الكهرباء بذكاء' })
+            ]),
+            el('div', { className: 'alert-box alert-info' }, [
+              icon('shield', 18),
+              el('span', { text: 'حساب محلي على الجهاز (نسخة تجريبية) — بياناتك لا تغادر متصفحك.' })
+            ]),
+            el('form', { onSubmit: handleLogin }, [
+              el('div', { className: 'form-group' }, [el('label', { className: 'form-label', text: 'البريد الإلكتروني' }), emailInput]),
+              el('div', { className: 'form-group' }, [el('label', { className: 'form-label', text: 'كلمة المرور' }), passInput]),
+              errBox,
+              el('button', { className: 'btn-primary btn-block', type: 'submit', text: 'تسجيل الدخول' })
+            ]),
+            el('div', { style: { marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px' } }, [
+              el('button', {
+                className: 'btn-navy btn-block',
+                text: 'جرّب كزائر (بيانات تجريبية جاهزة)',
+                onClick: enterGuestMode
+              }),
+              el('button', {
+                className: 'btn-secondary btn-block',
+                text: 'ليس لديك حساب؟ إنشاء حساب جديد',
+                onClick: function () { navigate('#/signup'); }
+              })
+            ])
+          ])
+        ]);
+      }
+
+      /* =====================================================================
+         10. SCREEN 4: HOME DASHBOARD
+         ===================================================================== */
+      function renderHome() {
+        const { items, totalKwh, bill } = getSummary();
+        const top3 = items.slice(0, 3);
+        const remainingToNext = bill.nextTierLimit === Infinity ? null : round2(bill.nextTierLimit - totalKwh);
+        const isApproaching = remainingToNext !== null && remainingToNext >= 0 && remainingToNext <= Math.max(45, bill.nextTierLimit * 0.15);
+        const nextBillSample = bill.nextTierLimit === Infinity ? null : calculateBill(bill.nextTierLimit + 1, state.tariffs);
+
+        const budgetRatio = state.budget > 0 ? Math.min(100, Math.round((bill.total / state.budget) * 100)) : 0;
+
+        return el('div', {}, [
+          // Hero Summary Card
+          el('div', { className: 'card hero-card' }, [
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } }, [
+              el('div', {}, [
+                el('div', { style: { fontSize: '0.84rem', color: '#CBD5E1' }, text: 'أهلًا، ' + (state.user ? state.user.name : 'زائر وفّر') }),
+                el('h1', { style: { fontSize: '1.22rem', fontWeight: '800' }, text: 'ملخص استهلاك الشهر' })
+              ]),
+              el('span', { className: 'badge badge-yellow', text: 'الشريحة ' + bill.tierIndex })
+            ]),
+            el('div', { className: 'hero-grid' }, [
+              el('div', { className: 'hero-metric' }, [
+                el('div', { className: 'hero-metric-label', text: 'الاستهلاك المتوقع' }),
+                el('div', { className: 'hero-metric-value green', text: fmtKwh(totalKwh) })
+              ]),
+              el('div', { className: 'hero-metric' }, [
+                el('div', { className: 'hero-metric-label', text: 'الفاتورة المتوقعة' }),
+                el('div', { className: 'hero-metric-value yellow', text: fmtMoney(bill.total) })
+              ]),
+              el('div', { className: 'hero-metric' }, [
+                el('div', { className: 'hero-metric-label', text: 'الشريحة الحالية' }),
+                el('div', { style: { fontSize: '0.9rem', fontWeight: '700', marginTop: '6px' }, text: bill.tierName })
+              ])
+            ]),
+            el('div', { className: 'disclaimer-note' }, [
+              icon('alert', 16),
+              el('span', { text: DISCLAIMER_TEXT })
+            ])
+          ]),
+
+          // Tier Warning Alert
+          isApproaching ? el('div', { className: 'alert-box alert-warning' }, [
+            icon('alert', 22),
+            el('div', {}, [
+              el('strong', { text: 'تنبيه اقتراب من شريحة أعلى! ' }),
+              el('span', {
+                text: 'متبقي ' + fmtKwh(remainingToNext) + ' فقط قبل الانتقال من الشريحة ' + bill.tierIndex + ' إلى الشريحة ' + (bill.tierIndex + 1) +
+                  (nextBillSample ? ' (الفاتورة قد تقفز إلى ' + fmtMoney(nextBillSample.total) + ').' : '.')
+              })
+            ])
+          ]) : null,
+
+          // Quick Actions (Reports, Goals, Add Appliance, Assistant)
+          el('div', { className: 'quick-grid' }, [
+            el('button', { className: 'quick-card', onClick: function () { navigate('#/reports'); } }, [
+              el('span', { className: 'badge badge-green' }, [icon('chart', 16), 'التقارير']),
+              el('strong', { style: { fontSize: '0.9rem' }, text: 'رسوم بيانية وPDF' }),
+              el('span', { style: { fontSize: '0.76rem', color: 'var(--text-muted)' }, text: 'دائري و6 شهور' })
+            ]),
+            el('button', { className: 'quick-card', onClick: function () { navigate('#/goals'); } }, [
+              el('span', { className: 'badge badge-yellow' }, [icon('target', 16), 'أهدافي']),
+              el('strong', { style: { fontSize: '0.9rem' }, text: 'ميزانية ' + state.budget + ' ج.م' }),
+              el('span', { style: { fontSize: '0.76rem', color: 'var(--text-muted)' }, text: 'مستهلك ' + budgetRatio + '% منها' })
+            ]),
+            el('button', { className: 'quick-card', onClick: function () { navigate('#/appliance-form'); } }, [
+              el('span', { className: 'badge badge-navy' }, [icon('plus', 16), 'إضافة جهاز']),
+              el('strong', { style: { fontSize: '0.9rem' }, text: 'مكتبة جاهزة' }),
+              el('span', { style: { fontSize: '0.76rem', color: 'var(--text-muted)' }, text: items.length + ' أجهزة مسجلة' })
+            ]),
+            el('button', { className: 'quick-card', onClick: function () { navigate('#/assistant'); } }, [
+              el('span', { className: 'badge badge-green' }, [icon('bot', 16), 'المساعد']),
+              el('strong', { style: { fontSize: '0.9rem' }, text: 'نصايح مخصصة' }),
+              el('span', { style: { fontSize: '0.76rem', color: 'var(--text-muted)' }, text: 'مرتّبة بأعلى توفير' })
+            ])
+          ]),
+
+          // Top 3 Consuming Appliances
+          el('div', { className: 'section-header' }, [
+            el('h2', { className: 'section-title', text: 'أكثر 3 أجهزة استهلاكًا للكهرباء' }),
+            el('button', { className: 'btn-secondary btn-sm', text: 'عرض الكل', onClick: function () { navigate('#/appliances'); } })
+          ]),
+
+          top3.length === 0
+            ? el('div', { className: 'card', style: { textAlign: 'center' } }, [
+                el('p', { style: { color: 'var(--text-muted)', marginBottom: '12px' }, text: 'لم تضف أي أجهزة بعد. ابدأ بإضافة أجهزتك لمعرفة استهلاكك الشهري.' }),
+                el('button', { className: 'btn-primary', text: '+ إضافة أول جهاز', onClick: function () { navigate('#/appliance-form'); } })
+              ])
+            : el('div', {}, top3.map(function (app, index) {
+                return el('div', {
+                  className: 'appliance-item',
+                  style: { cursor: 'pointer' },
+                  onClick: function () { navigate('#/appliance/' + app.id); }
+                }, [
+                  el('div', { className: 'appliance-main' }, [
+                    el('div', { className: 'appliance-icon' }, [el('strong', { text: '#' + (index + 1) })]),
+                    el('div', { className: 'appliance-info' }, [
+                      el('div', { className: 'appliance-name', text: app.name }),
+                      el('div', { className: 'appliance-meta' }, [
+                        el('span', { text: app.room }),
+                        el('span', { text: '•' }),
+                        el('span', { text: Math.round(app.share * 100) + '% من الاستهلاك' })
+                      ])
+                    ])
+                  ]),
+                  el('div', { className: 'appliance-stats' }, [
+                    el('div', { className: 'appliance-kwh', text: fmtKwh(app.monthlyKwh) }),
+                    el('div', { className: 'appliance-cost', text: fmtMoney(app.approxCost) })
+                  ])
+                ]);
+              }))
+        ]);
+      }
+
+      /* =====================================================================
+         11. SCREEN 5: APPLIANCES LIST (SEARCH + ROOM FILTER)
+         ===================================================================== */
+      function renderAppliances() {
+        const { items, totalKwh } = getSummary();
+        const q = ui.searchQuery.trim().toLowerCase();
+        const filtered = items.filter(function (a) {
+          const matchRoom = ui.roomFilter === 'الكل' || a.room === ui.roomFilter;
+          const matchText = !q || a.name.toLowerCase().includes(q) || a.room.toLowerCase().includes(q);
+          return matchRoom && matchText;
+        });
+
+        const searchInput = el('input', {
+          className: 'form-input',
+          type: 'search',
+          placeholder: 'ابحث باسم الجهاز أو الغرفة...',
+          value: ui.searchQuery,
+          onInput: function (e) {
+            ui.searchQuery = e.target.value;
+            render();
+            const restored = document.querySelector('input[type="search"]');
+            if (restored) {
+              restored.focus();
+              restored.setSelectionRange(restored.value.length, restored.value.length);
+            }
+          }
+        });
+
+        return el('div', {}, [
+          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '12px' } }, [
+            el('div', {}, [
+              el('h1', { style: { fontSize: '1.15rem', fontWeight: '800' }, text: 'أجهزتي المنزلية' }),
+              el('span', { style: { fontSize: '0.82rem', color: 'var(--text-muted)' }, text: items.length + ' جهاز • إجمالي ' + fmtKwh(totalKwh) + ' شهريًا' })
+            ]),
+            el('button', {
+              className: 'btn-primary btn-sm',
+              onClick: function () { navigate('#/appliance-form'); }
+            }, [icon('plus', 18), 'إضافة جهاز'])
+          ]),
+
+          el('div', { className: 'form-group' }, [searchInput]),
+
+          el('div', { className: 'chips-row' }, ROOMS.map(function (room) {
+            return el('button', {
+              className: 'chip' + (ui.roomFilter === room ? ' active' : ''),
+              text: room,
+              onClick: function () { ui.roomFilter = room; render(); }
+            });
+          })),
+
+          filtered.length === 0
+            ? el('div', { className: 'card', style: { textAlign: 'center' } }, [
+                el('p', { style: { color: 'var(--text-muted)', marginBottom: '12px' }, text: 'لا توجد أجهزة مطابقة لبحثك الحالي.' }),
+                el('button', {
+                  className: 'btn-secondary',
+                  text: 'إعادة ضبط البحث والفلترة',
+                  onClick: function () { ui.searchQuery = ''; ui.roomFilter = 'الكل'; render(); }
+                })
+              ])
+            : el('div', {}, filtered.map(function (app) {
+                return el('div', { className: 'card', style: { padding: '14px' } }, [
+                  el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' } }, [
+                    el('div', { className: 'appliance-main' }, [
+                      el('div', { className: 'appliance-icon' }, [icon('plug', 20)]),
+                      el('div', { className: 'appliance-info' }, [
+                        el('div', { className: 'appliance-name', text: app.name }),
+                        el('div', { className: 'appliance-meta' }, [
+                          el('span', { className: 'badge badge-navy', text: app.room }),
+                          el('span', { text: app.watt + ' وات × ' + app.count + ' • ' + app.hours + ' س/يوم' }),
+                          app.dutyCycle < 1 ? el('span', { className: 'badge badge-green', text: 'معامل ' + app.dutyCycle }) : null
+                        ])
+                      ])
+                    ]),
+                    el('div', { className: 'appliance-stats' }, [
+                      el('div', { className: 'appliance-kwh', text: fmtKwh(app.monthlyKwh) }),
+                      el('div', { className: 'appliance-cost', text: fmtMoney(app.approxCost) })
+                    ])
+                  ]),
+                  el('div', { className: 'appliance-actions' }, [
+                    el('button', {
+                      className: 'btn-secondary btn-sm',
+                      style: { flex: '1' },
+                      text: 'التفاصيل والمحاكي',
+                      onClick: function () { navigate('#/appliance/' + app.id); }
+                    }),
+                    el('button', {
+                      className: 'btn-secondary btn-sm',
+                      onClick: function () { navigate('#/appliance-form/' + app.id); }
+                    }, [icon('edit', 16), 'تعديل']),
+                    el('button', {
+                      className: 'btn-danger btn-sm',
+                      'aria-label': 'حذف الجهاز',
+                      onClick: function () {
+                        showConfirmModal(
+                          'حذف الجهاز',
+                          'هل أنت متأكد من حذف "' + app.name + '" من قائمتك؟',
+                          'نعم، احذف',
+                          function () {
+                            state.appliances = state.appliances.filter(function (x) { return x.id !== app.id; });
+                            saveState();
+                            showToast('تم حذف الجهاز');
+                            render();
+                          }
+                        );
+                      }
+                    }, [icon('trash', 16)])
+                  ])
+                ]);
+              }))
+        ]);
+      }
+
+      /* =====================================================================
+         12. SCREEN 6: ADD / EDIT APPLIANCE (WITH PRESET LIBRARY)
+         ===================================================================== */
+      function renderApplianceForm(editId) {
+        const existing = editId ? state.appliances.find(function (a) { return a.id === editId; }) : null;
+        const formData = existing
+          ? Object.assign({}, existing)
+          : { name: '', type: 'custom', room: 'الصالة', watt: 100, count: 1, hours: 4, dutyCycle: 1 };
+
+        const nameInput = el('input', { className: 'form-input', type: 'text', value: formData.name, placeholder: 'مثال: تكييف غرفة النوم' });
+        const roomSelect = el('select', { className: 'form-select' }, ROOMS.slice(1).map(function (r) {
+          const opt = el('option', { value: r, text: r });
+          if (r === formData.room) opt.selected = true;
+          return opt;
+        }));
+        const wattInput = el('input', { className: 'form-input', type: 'number', min: '1', step: 'any', value: formData.watt });
+        const countInput = el('input', { className: 'form-input', type: 'number', min: '1', step: '1', value: formData.count });
+        const hoursInput = el('input', { className: 'form-input', type: 'number', min: '0', max: '24', step: '0.5', value: formData.hours });
+        const dutyInput = el('input', { className: 'form-input', type: 'number', min: '0.05', max: '1', step: '0.05', value: formData.dutyCycle });
+        const errBox = el('div', { className: 'form-error', style: { marginBottom: '10px' } });
+        const previewVal = el('strong', { style: { color: 'var(--green-dark)', fontSize: '1.05rem' } });
+
+        function updatePreview() {
+          const kwh = calcApplianceMonthlyKwh({
+            watt: wattInput.value,
+            count: countInput.value,
+            hours: hoursInput.value,
+            dutyCycle: dutyInput.value
+          });
+          previewVal.textContent = fmtKwh(kwh) + ' شهريًا';
+        }
+        [wattInput, countInput, hoursInput, dutyInput].forEach(function (inp) {
+          inp.addEventListener('input', updatePreview);
+        });
+        updatePreview();
+
+        function applyPreset(p) {
+          nameInput.value = p.name;
+          roomSelect.value = p.room;
+          wattInput.value = p.watt;
+          countInput.value = p.count;
+          hoursInput.value = p.hours;
+          dutyInput.value = p.dutyCycle;
+          formData.type = p.type;
+          updatePreview();
+          showToast('تم تعبئة بيانات: ' + p.name);
+        }
+
+        function handleSubmit(e) {
+          e.preventDefault();
+          errBox.textContent = '';
+          const name = nameInput.value.trim();
+          const watt = Number(wattInput.value);
+          const count = Number(countInput.value);
+          const hours = Number(hoursInput.value);
+          const duty = Number(dutyInput.value);
+
+          if (name.length < 2) { errBox.textContent = 'أدخل اسم الجهاز (حرفان على الأقل).'; return; }
+          if (!Number.isFinite(watt) || watt <= 0 || watt > 50000) { errBox.textContent = 'القدرة بالوات يجب أن تكون رقمًا موجبًا صحيحًا.'; return; }
+          if (!Number.isFinite(count) || count < 1 || !Number.isInteger(count)) { errBox.textContent = 'العدد يجب أن يكون رقمًا صحيحًا لا يقل عن 1.'; return; }
+          if (!Number.isFinite(hours) || hours < 0 || hours > 24) { errBox.textContent = 'ساعات التشغيل اليومية يجب أن تكون بين 0 و 24 ساعة.'; return; }
+          if (!Number.isFinite(duty) || duty < 0.05 || duty > 1) { errBox.textContent = 'معامل التشغيل يجب أن يكون بين 0.05 و 1 (مثال: 0.4 للثلاجة، 0.7 للتكييف).'; return; }
+
+          const payload = {
+            id: existing ? existing.id : ('app_' + Date.now()),
+            type: formData.type || 'custom',
+            name: name,
+            room: roomSelect.value,
+            watt: watt,
+            count: count,
+            hours: hours,
+            dutyCycle: duty
+          };
+
+          if (existing) {
+            state.appliances = state.appliances.map(function (a) { return a.id === existing.id ? payload : a; });
+            showToast('تم تحديث بيانات الجهاز');
+          } else {
+            state.appliances.push(payload);
+            showToast('تمت إضافة الجهاز بنجاح');
+          }
+          saveState();
+          navigate('#/appliances');
+        }
+
+        return el('div', {}, [
+          el('div', { className: 'card' }, [
+            el('h2', { style: { fontSize: '1rem', fontWeight: '800', marginBottom: '8px' }, text: 'اختر من مكتبة الأجهزة الجاهزة' }),
+            el('div', { className: 'chips-row' }, APPLIANCE_PRESETS.map(function (p) {
+              return el('button', {
+                type: 'button',
+                className: 'chip',
+                text: p.name + ' (' + p.watt + 'W)',
+                onClick: function () { applyPreset(p); }
+              });
+            }))
+          ]),
+          el('div', { className: 'card' }, [
+            el('form', { onSubmit: handleSubmit }, [
+              el('div', { className: 'form-group' }, [el('label', { className: 'form-label', text: 'اسم الجهاز' }), nameInput]),
+              el('div', { className: 'form-group' }, [el('label', { className: 'form-label', text: 'الغرفة' }), roomSelect]),
+              el('div', { className: 'form-row' }, [
+                el('div', { className: 'form-group' }, [el('label', { className: 'form-label', text: 'القدرة (وات)' }), wattInput]),
+                el('div', { className: 'form-group' }, [el('label', { className: 'form-label', text: 'العدد' }), countInput])
+              ]),
+              el('div', { className: 'form-row' }, [
+                el('div', { className: 'form-group' }, [
+                  el('label', { className: 'form-label', text: 'ساعات التشغيل يوميًا (0–24)' }),
+                  hoursInput
+                ]),
+                el('div', { className: 'form-group' }, [
+                  el('label', { className: 'form-label', text: 'معامل التشغيل (0.05–1)' }),
+                  dutyInput,
+                  el('div', { className: 'form-hint', text: 'ثلاجة: 0.4 • تكييف: 0.7 • باقي الأجهزة: 1' })
+                ])
+              ]),
+              el('div', { className: 'alert-box alert-success', style: { justifyContent: 'space-between', alignItems: 'center' } }, [
+                el('span', { text: 'الاستهلاك الشهري المتوقع لهذا الجهاز:' }),
+                previewVal
+              ]),
+              errBox,
+              el('div', { style: { display: 'flex', gap: '10px' } }, [
+                el('button', { className: 'btn-primary', style: { flex: '2' }, type: 'submit', text: existing ? 'حفظ التعديلات' : 'إضافة الجهاز' }),
+                el('button', { className: 'btn-secondary', style: { flex: '1' }, type: 'button', text: 'إلغاء', onClick: function () { goBack('#/appliances'); } })
+              ])
+            ])
+          ])
+        ]);
+      }
+
+      /* =====================================================================
+         13. SCREEN 7: APPLIANCE DETAILS & SAVINGS SIMULATOR
+         ===================================================================== */
+      function renderApplianceDetail(appId) {
+        const { items, totalKwh, bill } = getSummary();
+        const app = items.find(function (a) { return a.id === appId; });
+        if (!app) {
+          return el('div', { className: 'card', style: { textAlign: 'center' } }, [
+            el('p', { text: 'لم يتم العثور على هذا الجهاز.' }),
+            el('button', { className: 'btn-primary', style: { marginTop: '12px' }, text: 'العودة للأجهزة', onClick: function () { navigate('#/appliances'); } })
+          ]);
+        }
+
+        const maxReduce = Math.max(0, app.hours);
+        const defaultReduce = Math.min(1, maxReduce);
+        if (ui.simReduction > maxReduce) ui.simReduction = defaultReduce;
+        const reduceVal = Math.max(0, Math.min(maxReduce, ui.simReduction));
+
+        const reducedAppKwh = calcApplianceMonthlyKwh(Object.assign({}, app, { hours: Math.max(0, app.hours - reduceVal) }));
+        const savedKwh = Math.max(0, app.monthlyKwh - reducedAppKwh);
+        const newTotalKwh = Math.max(0, totalKwh - savedKwh);
+        const newBill = calculateBill(newTotalKwh, state.tariffs);
+        const savedMoney = Math.max(0, round2(bill.total - newBill.total));
+        const tierDropped = newBill.tierIndex < bill.tierIndex;
+
+        return el('div', {}, [
+          el('div', { className: 'card hero-card' }, [
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }, [
+              el('h1', { style: { fontSize: '1.25rem', fontWeight: '800' }, text: app.name }),
+              el('span', { className: 'badge badge-yellow', text: app.room })
+            ]),
+            el('div', { className: 'hero-grid' }, [
+              el('div', { className: 'hero-metric' }, [
+                el('div', { className: 'hero-metric-label', text: 'الاستهلاك الشهري' }),
+                el('div', { className: 'hero-metric-value green', text: fmtKwh(app.monthlyKwh) })
+              ]),
+              el('div', { className: 'hero-metric' }, [
+                el('div', { className: 'hero-metric-label', text: 'التكلفة التقريبية' }),
+                el('div', { className: 'hero-metric-value yellow', text: fmtMoney(app.approxCost) })
+              ]),
+              el('div', { className: 'hero-metric' }, [
+                el('div', { className: 'hero-metric-label', text: 'نسبة من الفاتورة' }),
+                el('div', { className: 'hero-metric-value', text: Math.round(app.share * 100) + '%' })
+              ])
+            ]),
+            el('div', { className: 'disclaimer-note' }, [icon('alert', 16), el('span', { text: DISCLAIMER_TEXT })])
+          ]),
+
+          // Specs Card
+          el('div', { className: 'card' }, [
+            el('h2', { className: 'section-title', style: { marginBottom: '10px' }, text: 'بيانات التشغيل' }),
+            el('div', { className: 'step-row' }, [el('span', { text: 'القدرة الكهربائية' }), el('strong', { text: app.watt + ' وات' })]),
+            el('div', { className: 'step-row' }, [el('span', { text: 'العدد' }), el('strong', { text: app.count + ' جهاز' })]),
+            el('div', { className: 'step-row' }, [el('span', { text: 'ساعات التشغيل اليومية' }), el('strong', { text: app.hours + ' ساعة / يوم' })]),
+            el('div', { className: 'step-row' }, [el('span', { text: 'معامل التشغيل (Duty Cycle)' }), el('strong', { text: String(app.dutyCycle) })])
+          ]),
+
+          // Savings Simulator Card
+          el('div', { className: 'card' }, [
+            el('h2', { className: 'section-title', style: { marginBottom: '6px' }, text: 'محاكي التوفير: لو قللت ساعة يوميًا هتوفر كام؟' }),
+            el('p', { style: { fontSize: '0.84rem', color: 'var(--text-muted)', marginBottom: '10px' }, text: 'حرّك المؤشر لتجربة تقليل ساعات تشغيل هذا الجهاز ومشاهدة الأثر الحقيقي على شريحتك وفاتورتك.' }),
+            maxReduce > 0
+              ? el('div', {}, [
+                  el('div', { style: { display: 'flex', justifyContent: 'space-between', fontWeight: '700', fontSize: '0.9rem' } }, [
+                    el('span', { text: 'تقليل التشغيل بمقدار:' }),
+                    el('span', { className: 'badge badge-green', text: reduceVal + ' ساعة / يوم' })
+                  ]),
+                  el('input', {
+                    type: 'range',
+                    min: '0',
+                    max: String(maxReduce),
+                    step: '0.5',
+                    value: String(reduceVal),
+                    onInput: function (e) {
+                      ui.simReduction = Number(e.target.value);
+                      render();
+                    }
+                  }),
+                  el('div', { className: 'hero-grid', style: { marginTop: '8px' } }, [
+                    el('div', { className: 'step-row', style: { flexDirection: 'column', alignItems: 'flex-start' } }, [
+                      el('span', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: 'توفير الكهرباء شهريًا' }),
+                      el('strong', { style: { color: 'var(--green-dark)', fontSize: '1.1rem' }, text: fmtKwh(savedKwh) })
+                    ]),
+                    el('div', { className: 'step-row', style: { flexDirection: 'column', alignItems: 'flex-start' } }, [
+                      el('span', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: 'توفير الفاتورة شهريًا' }),
+                      el('strong', { style: { color: 'var(--green-dark)', fontSize: '1.1rem' }, text: fmtMoney(savedMoney) })
+                    ]),
+                    el('div', { className: 'step-row', style: { flexDirection: 'column', alignItems: 'flex-start' } }, [
+                      el('span', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: 'توفير سنوي متوقع' }),
+                      el('strong', { style: { fontSize: '1.1rem' }, text: fmtMoney(savedMoney * 12) })
+                    ])
+                  ]),
+                  tierDropped ? el('div', { className: 'alert-box alert-success', style: { marginTop: '10px', marginBottom: '0' } }, [
+                    icon('check', 18),
+                    el('span', { text: 'ممتاز! هذا التعديل سينقلك من الشريحة ' + bill.tierIndex + ' إلى الشريحة ' + newBill.tierIndex + ' الأقل سعرًا!' })
+                  ]) : null
+                ])
+              : el('p', { style: { color: 'var(--text-muted)' }, text: 'ساعات تشغيل الجهاز حاليًا 0 ساعة.' })
+          ]),
+
+          // Edit / Delete actions
+          el('div', { style: { display: 'flex', gap: '10px' } }, [
+            el('button', {
+              className: 'btn-navy',
+              style: { flex: '1' },
+              onClick: function () { navigate('#/appliance-form/' + app.id); }
+            }, [icon('edit', 18), 'تعديل الجهاز']),
+            el('button', {
+              className: 'btn-danger',
+              style: { flex: '1' },
+              onClick: function () {
+                showConfirmModal(
+                  'حذف الجهاز',
+                  'هل تريد حذف "' + app.name + '" نهائيًا؟',
+                  'حذف',
+                  function () {
+                    state.appliances = state.appliances.filter(function (x) { return x.id !== app.id; });
+                    saveState();
+                    showToast('تم حذف الجهاز');
+                    navigate('#/appliances');
+                  }
+                );
+              }
+            }, [icon('trash', 18), 'حذف'])
+          ])
+        ]);
+      }
+
+      /* =====================================================================
+         14. SCREEN 8: BILL CALCULATOR (DIRECT KWH OR METER READINGS)
+         ===================================================================== */
+      function renderCalculator() {
+        const { totalKwh: myTotalKwh } = getSummary();
+        let errorMsg = '';
+        let kwhValue = 0;
+
+        if (ui.calcMode === 'kwh') {
+          const parsed = Number(ui.calcKwhInput);
+          if (ui.calcKwhInput === '' || !Number.isFinite(parsed) || parsed < 0) {
+            errorMsg = 'من فضلك أدخل رقم استهلاك صحيحًا (0 أو أكبر).';
+          } else {
+            kwhValue = parsed;
+          }
+        } else {
+          const prev = Number(ui.meterPrev);
+          const curr = Number(ui.meterCurr);
+          if (!Number.isFinite(prev) || !Number.isFinite(curr) || prev < 0 || curr < 0) {
+            errorMsg = 'قراءات العداد يجب أن تكون أرقامًا موجبة.';
+          } else if (curr < prev) {
+            errorMsg = 'القراءة الحالية يجب أن تكون أكبر من أو تساوي القراءة السابقة.';
+          } else {
+            kwhValue = curr - prev;
+          }
+        }
+
+        const result = errorMsg ? null : calculateBill(kwhValue, state.tariffs);
+
+        return el('div', {}, [
+          el('div', { className: 'card' }, [
+            el('h1', { style: { fontSize: '1.15rem', fontWeight: '800', marginBottom: '12px' }, text: 'حاسبة فاتورة الكهرباء المصرية' }),
+            el('div', { className: 'tabs' }, [
+              el('button', {
+                className: 'tab-btn' + (ui.calcMode === 'kwh' ? ' active' : ''),
+                text: 'إدخال الاستهلاك (kWh)',
+                onClick: function () { ui.calcMode = 'kwh'; render(); }
+              }),
+              el('button', {
+                className: 'tab-btn' + (ui.calcMode === 'meter' ? ' active' : ''),
+                text: 'قراءتي العداد',
+                onClick: function () { ui.calcMode = 'meter'; render(); }
+              })
+            ]),
+
+            ui.calcMode === 'kwh'
+              ? el('div', {}, [
+                  el('div', { className: 'form-group' }, [
+                    el('label', { className: 'form-label', text: 'الاستهلاك الشهري (كيلووات ساعة)' }),
+                    el('input', {
+                      className: 'form-input',
+                      type: 'number',
+                      min: '0',
+                      step: 'any',
+                      value: ui.calcKwhInput,
+                      onInput: function (e) { ui.calcKwhInput = e.target.value; renderCalculatorResult(); }
+                    })
+                  ]),
+                  el('div', { className: 'chips-row' }, [
+                    { label: 'اختبار 100 kWh', val: '100' },
+                    { label: 'اختبار 300 kWh', val: '300' },
+                    { label: '650 kWh', val: '650' },
+                    { label: '1050 kWh', val: '1050' },
+                    { label: 'استهلاك أجهزتي (' + Math.round(myTotalKwh) + ')', val: String(round2(myTotalKwh)) }
+                  ].map(function (p) {
+                    return el('button', {
+                      className: 'chip',
+                      text: p.label,
+                      onClick: function () { ui.calcKwhInput = p.val; render(); }
+                    });
+                  }))
+                ])
+              : el('div', { className: 'form-row' }, [
+                  el('div', { className: 'form-group' }, [
+                    el('label', { className: 'form-label', text: 'القراءة السابقة' }),
+                    el('input', {
+                      className: 'form-input',
+                      type: 'number',
+                      min: '0',
+                      step: 'any',
+                      value: ui.meterPrev,
+                      onInput: function (e) { ui.meterPrev = e.target.value; renderCalculatorResult(); }
+                    })
+                  ]),
+                  el('div', { className: 'form-group' }, [
+                    el('label', { className: 'form-label', text: 'القراءة الحالية' }),
+                    el('input', {
+                      className: 'form-input',
+                      type: 'number',
+                      min: '0',
+                      step: 'any',
+                      value: ui.meterCurr,
+                      onInput: function (e) { ui.meterCurr = e.target.value; renderCalculatorResult(); }
+                    })
+                  ])
+                ])
+          ]),
+
+          el('div', { id: 'calc-result-container' }, [buildCalculatorResultNode(errorMsg, result)])
+        ]);
+      }
+
+      function renderCalculatorResult() {
+        const container = document.getElementById('calc-result-container');
+        if (!container) return;
+        let errorMsg = '';
+        let kwhValue = 0;
+        if (ui.calcMode === 'kwh') {
+          const parsed = Number(ui.calcKwhInput);
+          if (ui.calcKwhInput === '' || !Number.isFinite(parsed) || parsed < 0) {
+            errorMsg = 'من فضلك أدخل رقم استهلاك صحيحًا (0 أو أكبر).';
+          } else {
+            kwhValue = parsed;
+          }
+        } else {
+          const prev = Number(ui.meterPrev);
+          const curr = Number(ui.meterCurr);
+          if (!Number.isFinite(prev) || !Number.isFinite(curr) || prev < 0 || curr < 0) {
+            errorMsg = 'قراءات العداد يجب أن تكون أرقامًا موجبة.';
+          } else if (curr < prev) {
+            errorMsg = 'القراءة الحالية يجب أن تكون أكبر من أو تساوي القراءة السابقة.';
+          } else {
+            kwhValue = curr - prev;
+          }
+        }
+        const result = errorMsg ? null : calculateBill(kwhValue, state.tariffs);
+        container.textContent = '';
+        container.appendChild(buildCalculatorResultNode(errorMsg, result));
+      }
+
+      function buildCalculatorResultNode(errorMsg, result) {
+        if (errorMsg) {
+          return el('div', { className: 'card' }, [
+            el('div', { className: 'form-error', text: errorMsg })
+          ]);
+        }
+        return el('div', {}, [
+          el('div', { className: 'card hero-card' }, [
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' } }, [
+              el('div', {}, [
+                el('div', { style: { fontSize: '0.82rem', color: '#CBD5E1' }, text: 'إجمالي الفاتورة التقديرية' }),
+                el('div', { style: { fontSize: '1.9rem', fontWeight: '800', color: 'var(--yellow)' }, text: fmtMoney(result.total) })
+              ]),
+              el('div', { style: { textAlign: 'left' } }, [
+                el('span', { className: 'badge badge-green', text: fmtKwh(result.kwh) }),
+                el('div', { style: { fontSize: '0.8rem', color: '#CBD5E1', marginTop: '6px' }, text: result.tierName })
+              ])
+            ]),
+            el('div', { className: 'disclaimer-note' }, [icon('alert', 16), el('span', { text: DISCLAIMER_TEXT })])
+          ]),
+
+          el('div', { className: 'card' }, [
+            el('h2', { className: 'section-title', style: { marginBottom: '10px' }, text: 'تفصيل الحساب خطوة بخطوة' }),
+            el('div', {}, result.steps.map(function (st) {
+              return el('div', { className: 'step-row' }, [
+                el('div', {}, [
+                  el('strong', { style: { display: 'block' }, text: st.label }),
+                  el('span', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: round2(st.kwh) + ' ك.و.س × ' + st.rate + ' ج.م' })
+                ]),
+                el('strong', { style: { color: 'var(--green-dark)' }, text: fmtMoney(st.cost) })
+              ]);
+            })),
+            el('div', { className: 'step-row', style: { background: 'var(--green-soft)', fontWeight: '800' } }, [
+              el('span', { text: 'الإجمالي النهائي' }),
+              el('strong', { text: fmtMoney(result.total) })
+            ])
+          ])
+        ]);
+      }
+
+      /* =====================================================================
+         15. SCREEN 9: REPORTS (PURE SVG PIE + 6-MONTH BAR + PRINT/PDF)
+         ===================================================================== */
+      function buildPieChartSVG(items, totalKwh) {
+        const size = 210;
+        const cx = size / 2;
+        const cy = size / 2;
+        const r = 74;
+        const strokeWidth = 32;
+        const circumference = 2 * Math.PI * r;
+        let offset = 0;
+
+        const svg = svgEl('svg', { width: size, height: size, viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': 'توزيع الاستهلاك حسب الأجهزة' });
+
+        if (!items.length || totalKwh <= 0) {
+          svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: 'var(--border)', 'stroke-width': strokeWidth }));
+          const t = svgEl('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': '13', 'font-weight': '700' });
+          t.textContent = 'لا توجد بيانات';
+          svg.appendChild(t);
+          return svg;
+        }
+
+        items.forEach(function (item, idx) {
+          const frac = item.monthlyKwh / totalKwh;
+          const dash = frac * circumference;
+          const circle = svgEl('circle', {
+            cx: cx,
+            cy: cy,
+            r: r,
+            fill: 'none',
+            stroke: CHART_COLORS[idx % CHART_COLORS.length],
+            'stroke-width': ui.selectedPieIndex === idx ? strokeWidth + 6 : strokeWidth,
+            'stroke-dasharray': dash + ' ' + (circumference - dash),
+            'stroke-dashoffset': -offset,
+            transform: 'rotate(-90 ' + cx + ' ' + cy + ')',
+            style: 'cursor:pointer; transition: stroke-width 0.2s ease;'
+          });
+          circle.addEventListener('click', function () {
+            ui.selectedPieIndex = ui.selectedPieIndex === idx ? -1 : idx;
+            render();
+          });
+          svg.appendChild(circle);
+          offset += dash;
+        });
+
+        const active = ui.selectedPieIndex >= 0 && items[ui.selectedPieIndex] ? items[ui.selectedPieIndex] : null;
+        const centerTop = svgEl('text', { x: cx, y: cy - 4, 'text-anchor': 'middle', fill: 'var(--text)', 'font-size': '16', 'font-weight': '800' });
+        centerTop.textContent = active ? Math.round(active.share * 100) + '%' : Math.round(totalKwh);
+        const centerSub = svgEl('text', { x: cx, y: cy + 16, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': '11', 'font-weight': '700' });
+        centerSub.textContent = active ? active.name.slice(0, 14) : 'ك.و.س / شهر';
+        svg.appendChild(centerTop);
+        svg.appendChild(centerSub);
+        return svg;
+      }
+
+      function buildSixMonthBarSVG(currentKwh) {
+        const months = ['يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'الحالي'];
+        const factors = [1.18, 1.24, 1.08, 0.94, 0.90, 1.0];
+        const base = currentKwh > 0 ? currentKwh : 280;
+        const values = factors.map(function (f) { return Math.round(base * f); });
+        const maxVal = Math.max.apply(null, values.concat([100]));
+
+        const w = 360;
+        const h = 190;
+        const padBottom = 30;
+        const padTop = 26;
+        const chartH = h - padBottom - padTop;
+        const barW = 34;
+        const gap = (w - months.length * barW) / (months.length + 1);
+
+        const svg = svgEl('svg', { width: '100%', viewBox: '0 0 ' + w + ' ' + h, style: 'max-width:440px;', role: 'img', 'aria-label': 'الاستهلاك خلال آخر 6 شهور' });
+
+        values.forEach(function (val, i) {
+          const barH = Math.max(8, (val / maxVal) * chartH);
+          const x = gap + i * (barW + gap);
+          const y = h - padBottom - barH;
+          const isCurrent = i === months.length - 1;
+
+          svg.appendChild(svgEl('rect', {
+            x: x,
+            y: y,
+            width: barW,
+            height: barH,
+            rx: 8,
+            fill: isCurrent ? '#22C55E' : '#0EA5E9',
+            opacity: isCurrent ? '1' : '0.72'
+          }));
+
+          const valText = svgEl('text', { x: x + barW / 2, y: y - 6, 'text-anchor': 'middle', fill: 'var(--text)', 'font-size': '11', 'font-weight': '700' });
+          valText.textContent = String(val);
+          svg.appendChild(valText);
+
+          const lblText = svgEl('text', { x: x + barW / 2, y: h - 10, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': '11', 'font-weight': '700' });
+          lblText.textContent = months[i];
+          svg.appendChild(lblText);
+        });
+
+        return svg;
+      }
+
+      function renderReports() {
+        const { items, totalKwh, bill } = getSummary();
+
+        return el('div', {}, [
+          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '10px', flexWrap: 'wrap' } }, [
+            el('div', {}, [
+              el('h1', { style: { fontSize: '1.15rem', fontWeight: '800' }, text: 'تقارير الاستهلاك' }),
+              el('span', { style: { fontSize: '0.82rem', color: 'var(--text-muted)' }, text: 'تحليل مرئي للأجهزة وتطور آخر 6 شهور' })
+            ]),
+            el('button', {
+              className: 'btn-primary btn-sm no-print',
+              onClick: function () {
+                showToast('جاري فتح نافذة الطباعة / حفظ PDF...');
+                window.print();
+              }
+            }, [icon('print', 18), 'طباعة / حفظ PDF'])
+          ]),
+
+          // Donut Chart Card
+          el('div', { className: 'card' }, [
+            el('h2', { className: 'section-title', style: { marginBottom: '10px' }, text: 'توزيع الاستهلاك حسب الأجهزة' }),
+            el('div', { className: 'chart-box' }, [
+              buildPieChartSVG(items, totalKwh),
+              el('div', { className: 'legend-grid' }, items.map(function (item, idx) {
+                return el('div', {
+                  className: 'legend-item',
+                  style: { cursor: 'pointer', border: ui.selectedPieIndex === idx ? '1.5px solid var(--green)' : 'none' },
+                  onClick: function () { ui.selectedPieIndex = ui.selectedPieIndex === idx ? -1 : idx; render(); }
+                }, [
+                  el('span', { className: 'legend-swatch', style: { backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] } }),
+                  el('div', { style: { minWidth: '0', flex: '1' } }, [
+                    el('div', { style: { fontWeight: '700', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, text: item.name }),
+                    el('div', { style: { fontSize: '0.74rem', color: 'var(--text-muted)' }, text: fmtKwh(item.monthlyKwh) + ' (' + Math.round(item.share * 100) + '%)' })
+                  ])
+                ]);
+              }))
+            ])
+          ]),
+
+          // 6 Months Bar Chart
+          el('div', { className: 'card' }, [
+            el('h2', { className: 'section-title', style: { marginBottom: '4px' }, text: 'الاستهلاك الشهري لآخر 6 شهور (ك.و.س)' }),
+            el('p', { style: { fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '12px' }, text: 'مقارنة تقديرية بمعدلات الصيف والخريف مقابل شهرك الحالي' }),
+            el('div', { className: 'chart-box' }, [buildSixMonthBarSVG(totalKwh)])
+          ]),
+
+          // Print Summary Footer
+          el('div', { className: 'card' }, [
+            el('div', { className: 'step-row' }, [el('span', { text: 'إجمالي الاستهلاك الشهري' }), el('strong', { text: fmtKwh(totalKwh) })]),
+            el('div', { className: 'step-row' }, [el('span', { text: 'الفاتورة التقديرية' }), el('strong', { text: fmtMoney(bill.total) })]),
+            el('div', { className: 'step-row' }, [el('span', { text: 'الشريحة الحالية' }), el('strong', { text: bill.tierName })]),
+            el('div', { className: 'disclaimer-note' }, [icon('alert', 16), el('span', { text: DISCLAIMER_TEXT })])
+          ])
+        ]);
+      }
+
+      /* =====================================================================
+         16. SCREEN 10: LOCAL RULE-BASED SMART ASSISTANT (NO API KEY)
+         ===================================================================== */
+      function generateLocalAdvice(userQuery) {
+        const { items, totalKwh, bill } = getSummary();
+        if (!items.length) {
+          return 'لم تسجّل أي أجهزة بعد! اذهب لصفحة "الأجهزة" وأضف أجهزتك الأساسية (مثل التكييف، الثلاجة، السخان) وسأحسب لك فورًا خطة توفير مرتّبة بالجنيه.';
+        }
+
+        const q = (userQuery || '').toLowerCase();
+
+        // Compute ranked savings opportunities for every appliance
+        const opportunities = items.map(function (app) {
+          let tip = '';
+          let reducedHours = Math.max(0, app.hours - 1);
+          let reducedDuty = app.dutyCycle;
+
+          if (app.type === 'ac' || app.name.includes('تكييف')) {
+            tip = 'ضبط التكييف على 25° وتقليل ساعة تشغيل يوميًا + تنظيف الفلتر';
+            reducedHours = Math.max(0, app.hours - 1);
+            reducedDuty = Math.max(0.5, app.dutyCycle - 0.1);
+          } else if (app.type === 'heater' || app.name.includes('سخان')) {
+            tip = 'فصل السخان الكهربائي بعد الاستخدام وتقليل التشغيل لنصف ساعة أقل يوميًا';
+            reducedHours = Math.max(0, app.hours - 0.5);
+          } else if (app.type === 'fridge' || app.name.includes('ثلاجة')) {
+            tip = 'التأكد من كاوتش باب الثلاجة وترك مسافة تهوية خلفية (يخفض معامل التشغيل)';
+            reducedHours = app.hours;
+            reducedDuty = Math.max(0.3, app.dutyCycle - 0.06);
+          } else if (app.type === 'washer' || app.name.includes('غسالة')) {
+            tip = 'استخدام الغسيل البارد والحمولة الكاملة لتقليل زمن التسخين';
+            reducedHours = Math.max(0, app.hours * 0.75);
+          } else {
+            tip = 'تقليل تشغيل "' + app.name + '" ساعة يوميًا أو فصل الفيشة عند عدم الاستخدام';
+            reducedHours = Math.max(0, app.hours - 1);
+          }
+
+          const newKwh = calcApplianceMonthlyKwh(Object.assign({}, app, { hours: reducedHours, dutyCycle: reducedDuty }));
+          const savedKwh = Math.max(0, app.monthlyKwh - newKwh);
+          const newBill = calculateBill(Math.max(0, totalKwh - savedKwh), state.tariffs);
+          const savedEgp = Math.max(0, round2(bill.total - newBill.total));
+          return { app: app, tip: tip, savedKwh: round2(savedKwh), savedEgp: savedEgp };
+        }).sort(function (a, b) { return b.savedEgp - a.savedEgp; });
+
+        if (q.includes('أكبر') || q.includes('اكبر') || q.includes('مستهلك')) {
+          const top = items[0];
+          return 'أكبر جهاز مستهلك للكهرباء عندك هو "' + top.name + '" باستهلاك ' + fmtKwh(top.monthlyKwh) +
+            ' شهريًا (' + Math.round(top.share * 100) + '% من فاتورتك، بتكلفة تقارب ' + fmtMoney(top.approxCost) + ').\n' +
+            'أفضل خطوة فورية: ' + opportunities[0].tip + '، وده هيوفّر لك حوالي ' + fmtMoney(opportunities[0].savedEgp) + ' شهريًا.';
+        }
+
+        if (q.includes('شريح') || q.includes('فاتور')) {
+          const rem = bill.nextTierLimit === Infinity ? 'أنت في أعلى شريحة حاليًا.' : 'متبقي لك ' + fmtKwh(bill.nextTierLimit - totalKwh) + ' قبل الدخول للشريحة التالية.';
+          return 'استهلاكك المتوقع ' + fmtKwh(totalKwh) + ' بفاتورة تقريبية ' + fmtMoney(bill.total) + ' (' + bill.tierName + ').\n' + rem + '\n(' + DISCLAIMER_TEXT + ')';
+        }
+
+        if (q.includes('20%') || q.includes('خطة')) {
+          const targetKwh = round2(totalKwh * 0.8);
+          const targetBill = calculateBill(targetKwh, state.tariffs);
+          const diff = round2(bill.total - targetBill.total);
+          const lines = opportunities.slice(0, 3).map(function (o, i) {
+            return (i + 1) + '. ' + o.app.name + ': ' + o.tip + ' (توفير ~' + fmtMoney(o.savedEgp) + ')';
+          });
+          return 'للوصول لتوفير 20% (استهلاك ' + fmtKwh(targetKwh) + ') ستنخفض فاتورتك بمقدار ' + fmtMoney(diff) + ' لتصبح ' + fmtMoney(targetBill.total) + ':\n' + lines.join('\n');
+        }
+
+        // Default: Ranked tips by EGP savings
+        const topTips = opportunities.slice(0, 4).map(function (o, i) {
+          return (i + 1) + '. ' + o.app.name + ' — توفير ' + fmtMoney(o.savedEgp) + '/شهر (' + fmtKwh(o.savedKwh) + ')\n   • ' + o.tip;
+        });
+        return 'بناءً على تحليل أجهزتك (' + items.length + ' أجهزة بإجمالي ' + fmtKwh(totalKwh) + ')، هذه أفضل نصائح التوفير مرتّبة من الأعلى للأقل:\n' + topTips.join('\n');
+      }
+
+      function renderAssistant() {
+        if (!state.chatHistory.length) {
+          state.chatHistory.push({
+            role: 'bot',
+            text: generateLocalAdvice('نصائح التوفير')
+          });
+          saveState();
+        }
+
+        const msgInput = el('input', {
+          className: 'form-input',
+          type: 'text',
+          placeholder: 'اسألني عن التكييف، السخان، الشريحة، أو خطة التوفير...'
+        });
+
+        function sendQuestion(text) {
+          const clean = (text || '').trim();
+          if (!clean) return;
+          state.chatHistory.push({ role: 'user', text: clean });
+          state.chatHistory.push({ role: 'bot', text: generateLocalAdvice(clean) });
+          saveState();
+          render();
+          const box = document.querySelector('.chat-box');
+          if (box) box.scrollTop = box.scrollHeight;
+        }
+
+        const prompts = [
+          'رتّبلي نصايح التوفير',
+          'أكبر مستهلك عندي؟',
+          'وضع شريحتي وفاتورتي',
+          'خطة توفير 20%'
+        ];
+
+        return el('div', {}, [
+          el('div', { className: 'card', style: { padding: '14px' } }, [
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' } }, [
+              el('div', {}, [
+                el('h1', { style: { fontSize: '1.1rem', fontWeight: '800' }, text: 'مساعد وفّر الذكي' }),
+                el('span', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: 'تحليل محلي فوري لأجهزتك بدون إنترنت أو مفاتيح API' })
+              ]),
+              el('button', {
+                className: 'btn-secondary btn-sm',
+                text: 'تحديث التحليل',
+                onClick: function () { sendQuestion('رتّبلي نصايح التوفير'); }
+              })
+            ]),
+            el('div', { className: 'chips-row' }, prompts.map(function (p) {
+              return el('button', { className: 'chip', text: p, onClick: function () { sendQuestion(p); } });
+            })),
+            el('div', { className: 'chat-box' }, state.chatHistory.map(function (m) {
+              return el('div', { className: 'chat-bubble ' + (m.role === 'user' ? 'user' : 'bot'), text: m.text });
+            })),
+            el('form', {
+              className: 'chat-input-bar',
+              onSubmit: function (e) {
+                e.preventDefault();
+                sendQuestion(msgInput.value);
+              }
+            }, [
+              msgInput,
+              el('button', { className: 'btn-primary', type: 'submit', 'aria-label': 'إرسال' }, [icon('send', 18)])
+            ])
+          ])
+        ]);
+      }
+
+      /* =====================================================================
+         17. SCREEN 11: GOALS (MONTHLY BUDGET + PROGRESS + CHALLENGES)
+         ===================================================================== */
+      function renderGoals() {
+        const { bill } = getSummary();
+        const budgetInput = el('input', { className: 'form-input', type: 'number', min: '10', step: '10', value: state.budget });
+        const errBox = el('div', { className: 'form-error' });
+
+        const pct = state.budget > 0 ? Math.round((bill.total / state.budget) * 100) : 0;
+        const barWidth = Math.min(100, pct);
+        const barClass = pct > 100 ? 'danger' : (pct >= 80 ? 'warn' : '');
+        const diff = round2(state.budget - bill.total);
+
+        const totalPoints = state.challenges.reduce(function (s, c) { return s + (c.done ? c.points : 0); }, 0);
+        const maxPoints = state.challenges.reduce(function (s, c) { return s + c.points; }, 0);
+        const level = totalPoints >= 140 ? 'بطل الطاقة الذهبي' : (totalPoints >= 70 ? 'خبير التوفير' : 'مبتدئ التوفير');
+
+        return el('div', {}, [
+          el('div', { className: 'card' }, [
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } }, [
+              el('h1', { style: { fontSize: '1.15rem', fontWeight: '800' }, text: 'ميزانيتي الشهرية' }),
+              el('span', { className: 'badge ' + (pct > 100 ? 'badge-danger' : (pct >= 80 ? 'badge-yellow' : 'badge-green')), text: pct + '% من الميزانية' })
+            ]),
+            el('div', { className: 'progress-track' }, [
+              el('div', { className: 'progress-fill ' + barClass, style: { width: barWidth + '%' } })
+            ]),
+            el('p', {
+              style: { fontSize: '0.88rem', marginBottom: '12px', fontWeight: '600' },
+              text: diff >= 0
+                ? 'فاتورتك المتوقعة (' + fmtMoney(bill.total) + ') أقل من ميزانيتك بـ ' + fmtMoney(diff) + ' — استمر!'
+                : 'تجاوزت ميزانيتك بـ ' + fmtMoney(Math.abs(diff)) + '. جرّب تحديات التوفير تحت لتقليل الاستهلاك.'
+            }),
+            el('form', {
+              onSubmit: function (e) {
+                e.preventDefault();
+                errBox.textContent = '';
+                const val = Number(budgetInput.value);
+                if (!Number.isFinite(val) || val < 10) {
+                  errBox.textContent = 'أدخل ميزانية شهرية صحيحة (10 جنيه على الأقل).';
+                  return;
+                }
+                state.budget = round2(val);
+                saveState();
+                showToast('تم تحديث الميزانية الشهرية');
+                render();
+              }
+            }, [
+              el('label', { className: 'form-label', text: 'تعديل الحد الأقصى للميزانية (ج.م)' }),
+              el('div', { style: { display: 'flex', gap: '8px' } }, [
+                budgetInput,
+                el('button', { className: 'btn-primary', type: 'submit', text: 'حفظ' })
+              ]),
+              errBox
+            ])
+          ]),
+
+          el('div', { className: 'card' }, [
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' } }, [
+              el('div', {}, [
+                el('h2', { className: 'section-title', text: 'تحديات التوفير بالنقاط' }),
+                el('span', { style: { fontSize: '0.8rem', color: 'var(--text-muted)' }, text: 'مستواك الحالي: ' + level })
+              ]),
+              el('span', { className: 'badge badge-yellow', text: totalPoints + ' / ' + maxPoints + ' نقطة' })
+            ]),
+            el('div', {}, state.challenges.map(function (ch) {
+              return el('div', { className: 'challenge-item' + (ch.done ? ' done' : '') }, [
+                el('div', { style: { flex: '1' } }, [
+                  el('div', { style: { fontWeight: '700', fontSize: '0.92rem' }, text: ch.title }),
+                  el('div', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: ch.estSave + ' • +' + ch.points + ' نقطة' })
+                ]),
+                el('button', {
+                  className: ch.done ? 'btn-primary btn-sm' : 'btn-secondary btn-sm',
+                  text: ch.done ? 'مكتمل ✓' : 'تفعيل',
+                  onClick: function () {
+                    ch.done = !ch.done;
+                    saveState();
+                    showToast(ch.done ? 'أحسنت! كسبت +' + ch.points + ' نقطة' : 'تم إلغاء تحديد التحدي');
+                    render();
+                  }
+                })
+              ]);
+            }))
+          ])
+        ]);
+      }
+
+      /* =====================================================================
+         18. SCREEN 12: SETTINGS & PRIVACY
+         ===================================================================== */
+      function renderSettings() {
+        const inputs = {};
+        const errBox = el('div', { className: 'form-error', style: { marginBottom: '10px' } });
+
+        const tariffRows = TIER_META.map(function (meta) {
+          const inp = el('input', {
+            className: 'form-input',
+            type: 'number',
+            min: '0.01',
+            step: '0.0001',
+            value: state.tariffs[meta.key]
+          });
+          inputs[meta.key] = inp;
+          return el('div', { className: 'form-group', style: { marginBottom: '10px' } }, [
+            el('label', { className: 'form-label', text: meta.name + ' (ج.م / ك.و.س)' }),
+            inp
+          ]);
+        });
+
+        function handleSaveTariffs(e) {
+          e.preventDefault();
+          errBox.textContent = '';
+          const updated = {};
+          for (let i = 0; i < TIER_META.length; i++) {
+            const k = TIER_META[i].key;
+            const v = Number(inputs[k].value);
+            if (!Number.isFinite(v) || v <= 0) {
+              errBox.textContent = 'جميع أسعار الشرائح يجب أن تكون أرقامًا موجبة أكبر من صفر.';
+              return;
+            }
+            updated[k] = v;
+          }
+          state.tariffs = updated;
+          saveState();
+          showToast('تم حفظ أسعار الشرائح وتحديث الحسابات');
+          render();
+        }
+
+        function exportUserData() {
+          const payload = JSON.stringify({
+            app: 'وفّر (Waffar)',
+            exportedAt: new Date().toISOString(),
+            user: state.user,
+            budget: state.budget,
+            tariffs: state.tariffs,
+            appliances: state.appliances,
+            challenges: state.challenges
+          }, null, 2);
+
+          try {
+            const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'waffar-backup.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير نسخة احتياطية من بياناتك (JSON)');
+          } catch (err) {
+            // Clipboard fallback
+            const ta = document.createElement('textarea');
+            ta.value = payload;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('تم نسخ بياناتك إلى الحافظة');
+          }
+        }
+
+        return el('div', {}, [
+          // Appearance & Account
+          el('div', { className: 'card' }, [
+            el('h1', { style: { fontSize: '1.15rem', fontWeight: '800', marginBottom: '12px' }, text: 'الإعدادات والخصوصية' }),
+            el('div', { className: 'step-row' }, [
+              el('div', {}, [
+                el('strong', { text: 'المظهر (الوضع الفاتح / الداكن)' }),
+                el('div', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: state.theme === 'dark' ? 'الوضع الداكن مفعّل' : 'الوضع الفاتح مفعّل' })
+              ]),
+              el('button', { className: 'btn-secondary btn-sm', onClick: toggleTheme }, [
+                icon(state.theme === 'dark' ? 'sun' : 'moon', 18),
+                state.theme === 'dark' ? 'فاتح' : 'داكن'
+              ])
+            ]),
+            el('div', { className: 'step-row' }, [
+              el('div', {}, [
+                el('strong', { text: 'تصدير البيانات' }),
+                el('div', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: 'تحميل ملف JSON بأجهزتك وإعداداتك' })
+              ]),
+              el('button', { className: 'btn-secondary btn-sm', onClick: exportUserData }, [icon('download', 18), 'تصدير'])
+            ]),
+            el('div', { className: 'step-row' }, [
+              el('div', {}, [
+                el('strong', { text: 'تسجيل الخروج' }),
+                el('div', { style: { fontSize: '0.78rem', color: 'var(--text-muted)' }, text: state.user ? state.user.email : '' })
+              ]),
+              el('button', {
+                className: 'btn-secondary btn-sm',
+                onClick: function () {
+                  state.user = null;
+                  saveState();
+                  showToast('تم تسجيل الخروج');
+                  navigate('#/login');
+                }
+              }, [icon('logout', 18), 'خروج'])
+            ])
+          ]),
+
+          // Editable Tariffs
+          el('div', { className: 'card' }, [
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '8px', flexWrap: 'wrap' } }, [
+              el('h2', { className: 'section-title', text: 'أسعار شرائح الكهرباء (قابلة للتعديل)' }),
+              el('button', {
+                className: 'btn-secondary btn-sm',
+                text: 'استعادة الافتراضي',
+                onClick: function () {
+                  showConfirmModal(
+                    'استعادة الأسعار الافتراضية',
+                    'هل تريد إعادة جميع أسعار الشرائح إلى القيم الافتراضية؟',
+                    'استعادة',
+                    function () {
+                      state.tariffs = Object.assign({}, DEFAULT_TARIFFS);
+                      saveState();
+                      showToast('تمت استعادة الأسعار الافتراضية');
+                      render();
+                    }
+                  );
+                }
+              })
+            ]),
+            el('form', { onSubmit: handleSaveTariffs }, [
+              el('div', {}, tariffRows),
+              errBox,
+              el('button', { className: 'btn-primary btn-block', type: 'submit', text: 'حفظ أسعار الشرائح' })
+            ])
+          ]),
+
+          // Privacy Policy & Delete Account
+          el('div', { className: 'card' }, [
+            el('h2', { className: 'section-title', style: { marginBottom: '8px' }, text: 'سياسة الخصوصية المبسطة' }),
+            el('p', { style: { fontSize: '0.86rem', color: 'var(--text-muted)', marginBottom: '12px' }, text: 'تطبيق "وفّر" يعمل محليًا بالكامل على جهازك (نسخة تجريبية). لا يتم إرسال أي بيانات أو أرقام استهلاك إلى خوادم خارجية. كلمات المرور تُحفظ بصيغة Hash مشفّرة مع Salt عبر Web Crypto، ويمكنك تصدير بياناتك أو مسحها نهائيًا في أي وقت.' }),
+            el('button', {
+              className: 'btn-danger btn-block',
+              onClick: function () {
+                showConfirmModal(
+                  'مسح الحساب وجميع البيانات',
+                  'سيتم حذف الحساب والأجهزة والإعدادات نهائيًا من هذا الجهاز ولا يمكن التراجع عن ذلك.',
+                  'نعم، امسح الكل',
+                  function () {
+                    state = createInitialState();
+                    try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+                    applyTheme();
+                    showToast('تم مسح جميع البيانات بنجاح');
+                    navigate('#/onboarding');
+                  }
+                );
+              }
+            }, [icon('trash', 18), 'مسح الحساب وجميع البيانات'])
+          ])
+        ]);
+      }
+
+      /* =====================================================================
+         19. LAYOUT CHROME (HEADER + BOTTOM NAV) & MAIN RENDERER
+         ===================================================================== */
+      const ROUTE_TITLES = {
+        home: 'وفّر',
+        appliances: 'الأجهزة',
+        'appliance-form': 'إضافة / تعديل جهاز',
+        appliance: 'تفاصيل الجهاز',
+        calculator: 'حاسبة الفاتورة',
+        reports: 'التقارير',
+        assistant: 'المساعد الذكي',
+        goals: 'أهدافي',
+        settings: 'الإعدادات'
+      };
+
+      const MAIN_TABS = [
+        { route: 'home', hash: '#/home', label: 'الرئيسية', icon: 'home' },
+        { route: 'appliances', hash: '#/appliances', label: 'الأجهزة', icon: 'plug' },
+        { route: 'calculator', hash: '#/calculator', label: 'الحاسبة', icon: 'calc' },
+        { route: 'assistant', hash: '#/assistant', label: 'المساعد', icon: 'bot' },
+        { route: 'settings', hash: '#/settings', label: 'الإعدادات', icon: 'settings' }
+      ];
+
+      function render() {
+        applyTheme();
+        const root = document.getElementById('app');
+        const { path, param } = parseRoute();
+
+        // Auth / Onboarding Routing Guard
+        let activeRoute = path;
+        const authRoutes = ['onboarding', 'signup', 'login'];
+        if (!state.user) {
+          if (!authRoutes.includes(activeRoute)) {
+            activeRoute = state.seenOnboarding ? 'login' : 'onboarding';
+            if (window.location.hash !== '#/' + activeRoute) {
+              window.location.replace('#/' + activeRoute);
+            }
+          }
+        } else {
+          if (!activeRoute || authRoutes.includes(activeRoute)) {
+            activeRoute = 'home';
+            if (window.location.hash !== '#/home') {
+              window.location.replace('#/home');
+            }
+          }
+        }
+
+        const isAuthScreen = authRoutes.includes(activeRoute);
+        const isSubScreen = ['appliance-form', 'appliance', 'reports', 'goals'].includes(activeRoute);
+
+        root.textContent = '';
+
+        // Top Header (for logged-in screens)
+        if (!isAuthScreen) {
+          root.appendChild(el('header', { className: 'app-header' }, [
+            el('div', { className: 'header-left' }, [
+              isSubScreen
+                ? el('button', {
+                    className: 'icon-btn',
+                    'aria-label': 'رجوع',
+                    onClick: function () { goBack('#/home'); }
+                  }, [icon('back', 20)])
+                : el('span', { className: 'brand-mark' }, [icon('bolt', 20)]),
+              el('span', { className: 'header-title', text: ROUTE_TITLES[activeRoute] || 'وفّر' })
+            ]),
+            el('div', { className: 'header-right' }, [
+              el('button', {
+                className: 'icon-btn',
+                'aria-label': 'تبديل الوضع الفاتح والداكن',
+                onClick: toggleTheme
+              }, [icon(state.theme === 'dark' ? 'sun' : 'moon', 20)])
+            ])
+          ]));
+        }
+
+        // Main View
+        let viewNode;
+        switch (activeRoute) {
+          case 'onboarding': viewNode = renderOnboarding(); break;
+          case 'signup': viewNode = renderSignup(); break;
+          case 'login': viewNode = renderLogin(); break;
+          case 'home': viewNode = renderHome(); break;
+          case 'appliances': viewNode = renderAppliances(); break;
+          case 'appliance-form': viewNode = renderApplianceForm(param); break;
+          case 'appliance': viewNode = renderApplianceDetail(param); break;
+          case 'calculator': viewNode = renderCalculator(); break;
+          case 'reports': viewNode = renderReports(); break;
+          case 'assistant': viewNode = renderAssistant(); break;
+          case 'goals': viewNode = renderGoals(); break;
+          case 'settings': viewNode = renderSettings(); break;
+          default: viewNode = renderHome();
+        }
+
+        root.appendChild(el('main', { className: 'app-main' + (isAuthScreen ? ' no-nav' : '') }, [viewNode]));
+
+        // Bottom Navigation (5 main tabs)
+        if (!isAuthScreen) {
+          root.appendChild(el('nav', { className: 'bottom-nav', 'aria-label': 'التنقل الرئيسي' }, MAIN_TABS.map(function (tab) {
+            const isActive = activeRoute === tab.route ||
+              (tab.route === 'appliances' && (activeRoute === 'appliance' || activeRoute === 'appliance-form'));
+            return el('button', {
+              className: 'nav-item' + (isActive ? ' active' : ''),
+              onClick: function () { navigate(tab.hash); }
+            }, [
+              icon(tab.icon, 20),
+              el('span', { text: tab.label })
+            ]);
+          })));
+        }
+      }
+
+      window.addEventListener('hashchange', render);
+      window.addEventListener('DOMContentLoaded', render);
+      if (document.readyState !== 'loading') render();
+
+      // Expose pure calculation engine for automated verification
+      window.__WAFFAR_CALC__ = { calculateBill: calculateBill, calcApplianceMonthlyKwh: calcApplianceMonthlyKwh, DEFAULT_TARIFFS: DEFAULT_TARIFFS };
+    })();
+  </script>
+</body>
+</html>
